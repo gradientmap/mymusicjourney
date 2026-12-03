@@ -4,11 +4,14 @@ import Section from './components/Section'
 import TracksPanel from './components/TracksPanel'
 import RatingPanel from './components/RatingPanel'
 import TextPanel from './components/TextPanel'
+import BackgroundPanel from './components/BackgroundPanel'
 import { useStore } from './store'
+import { usePaletteFromCover } from './usePaletteFromCover'
 
 export default function App() {
   const showSafeZone = useStore((s) => s.showSafeZone)
   const setShowSafeZone = useStore((s) => s.setShowSafeZone)
+  usePaletteFromCover()
 
   return (
     <div className="app">
@@ -32,6 +35,9 @@ export default function App() {
         </Section>
         <Section title="Tracks">
           <TracksPanel />
+        </Section>
+        <Section title="Background">
+          <BackgroundPanel />
         </Section>
         <Section title="Text">
           <TextPanel />

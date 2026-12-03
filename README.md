@@ -16,8 +16,8 @@ Everything runs in your browser. There are no accounts and no server, and your r
 | 2 | Cover image test (Deezer / iTunes) | ✅ Done |
 | 3 | Search and album details | ✅ Done |
 | 4 | Static story on canvas | ✅ Done |
-| 5 | Palette extraction and Mesh blobs | ⏳ Next |
-| 6 | Remaining styles, textures, controls | |
+| 5 | Palette extraction and Mesh blobs | ✅ Done |
+| 6 | Remaining styles, textures, controls | ⏳ Next |
 | 7 | Export and sharing | |
 | 8 | History and backup | |
 | 9 | PWA, mobile polish, performance | |
