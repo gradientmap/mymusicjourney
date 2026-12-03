@@ -1,0 +1,151 @@
+# Album Story Maker
+
+A personal web app that turns an album rating into a 1080×1920 picture for an Instagram story.
+
+**Live site:** https://thatsnowymusic.github.io/mymusicjourney/
+
+Everything runs in your browser. There are no accounts and no server, and your ratings are stored only on the device you use.
+
+---
+
+## Build progress
+
+| Step | What | Status |
+| --- | --- | --- |
+| 1 | Scaffold and deploy | ✅ Done |
+| 2 | Cover image test (Deezer / iTunes) | ⏳ Next |
+| 3 | Search and album details | |
+| 4 | Static story on canvas | |
+| 5 | Palette extraction and Mesh blobs | |
+| 6 | Remaining styles, textures, controls | |
+| 7 | Export and sharing | |
+| 8 | History and backup | |
+| 9 | PWA, mobile polish, performance | |
+
+---
+
+## How it's put together (in plain words)
+
+- **The code** lives in this folder on your PC and in the GitHub repo
+  [thatsnowymusic/mymusicjourney](https://github.com/thatsnowymusic/mymusicjourney).
+- **GitHub Pages** hosts the live website for free.
+- **GitHub Actions** is a robot that GitHub runs for you. Each time new code is pushed to GitHub,
+  it builds the site and publishes it. The instructions it follows are in
+  `.github/workflows/deploy.yml`. You don't need to touch that file.
+- **Node.js** and **npm** are the tools that build the site on your own computer.
+  `npm install` downloads the building blocks the app uses into a `node_modules` folder.
+  That folder is never uploaded to GitHub.
+
+---
+
+## One-time setup (already done for this project)
+
+You only need these steps again if you set the project up on a new computer.
+
+1. **Install the tools.** Install [Git](https://git-scm.com/) and [Node.js](https://nodejs.org/) (the LTS version).
+2. **Create the GitHub repo.** On github.com, click **+** → **New repository**. Name it `mymusicjourney`,
+   set it to **Public**, and leave every "Add a README / .gitignore / license" box unticked.
+   Public is required because GitHub Pages is only free for public repos. That's fine: the repo holds no passwords or keys.
+3. **Connect this folder to the repo** (in a terminal opened in this folder):
+
+   ```powershell
+   git init -b main
+   ```
+
+   ```powershell
+   git remote add origin https://github.com/thatsnowymusic/mymusicjourney.git
+   ```
+
+4. **Turn on GitHub Pages.** On the repo page go to **Settings** → **Pages** (left sidebar).
+   Under **Build and deployment** → **Source**, choose **GitHub Actions**. There is nothing else to fill in.
+5. **Push the code.** The first push may open a browser window asking you to sign in to GitHub. That's normal.
+
+   ```powershell
+   git push -u origin main
+   ```
+
+6. **Watch it deploy.** Open the repo's **Actions** tab. A run called "Deploy to GitHub Pages" appears.
+   It takes about a minute. When it shows a green tick, the live site is updated.
+
+### Setting up on a new computer
+
+```powershell
+git clone https://github.com/thatsnowymusic/mymusicjourney.git
+```
+
+Then open the new `mymusicjourney` folder and run:
+
+```powershell
+npm install
+```
+
+---
+
+## Everyday use
+
+### See the app on your PC while working on it
+
+```powershell
+npm run dev
+```
+
+Then open the address it prints (usually http://localhost:5173/mymusicjourney/). The page updates by itself when the code changes.
+Press **Ctrl + C** in the terminal to stop it.
+
+### See the app on your Android phone before publishing
+
+Your phone and PC must be on the **same Wi-Fi**.
+
+```powershell
+npm run dev:phone
+```
+
+The terminal prints a **Network** address, for example `http://192.168.1.23:5173/mymusicjourney/`.
+Type that exact address into Chrome on your phone. If Windows asks whether to allow Node.js
+through the firewall, allow it on **private networks**.
+
+### Publish changes to the live site
+
+Save your work as a commit and push it. GitHub Actions does the rest.
+
+```powershell
+git add -A
+```
+
+```powershell
+git commit -m "Describe what changed"
+```
+
+```powershell
+git push
+```
+
+After about a minute the live site shows the new version. The small "Build …" time at the bottom of the
+placeholder page tells you which version you're looking at. If your phone still shows the old one, refresh the page.
+
+### Check the site builds without publishing
+
+```powershell
+npm run build
+```
+
+---
+
+## If something goes wrong
+
+- **The live site is a blank page.** The `base` setting in `vite.config.ts` must match the repo name
+  (`/mymusicjourney/`). If you rename the repo, change it there too.
+- **The Actions run failed (red cross).** Click the run, then the failed step, to read the error.
+  You can ask Claude to look at it.
+- **"404 There isn't a GitHub Pages site here".** Pages isn't switched on yet. Do setup step 4, then re-run
+  the workflow from the **Actions** tab (**Deploy to GitHub Pages** → **Run workflow**).
+- **`git push` is rejected.** Someone (or GitHub's website) changed the repo. Run `git pull` first, then push again.
+
+---
+
+## Test results
+
+### Cover images (build step 2)
+
+Not tested yet. This section will record whether Deezer and iTunes cover images can be exported
+on desktop Chrome and Android Chrome.
