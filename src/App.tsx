@@ -8,6 +8,7 @@ import TextPanel from './components/TextPanel'
 import BackgroundPanel from './components/BackgroundPanel'
 import TexturesPanel from './components/TexturesPanel'
 import Toolbar from './components/Toolbar'
+import ExportPanel from './components/ExportPanel'
 import { useStore } from './store'
 import { usePaletteFromCover } from './usePaletteFromCover'
 import { redo, undo } from './history'
@@ -80,6 +81,9 @@ export default function App() {
         </Section>
         <Section title="Text">
           <TextPanel />
+        </Section>
+        <Section title="Export">
+          <ExportPanel />
         </Section>
       </div>
     </div>

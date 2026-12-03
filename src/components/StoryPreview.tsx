@@ -4,8 +4,8 @@ import { loadImage } from '../lib/imageCache'
 import { ensureFonts } from '../render/fonts'
 import { applyStoryGrain, renderBackground } from '../render/background'
 import { buildScene, sceneRgb } from '../render/scene'
-import { renderStory, SAFE_BOTTOM, SAFE_TOP, SAMPLE_FACTOR, STORY_H, STORY_W, type StoryInput } from '../render/story'
-import { trackLabel } from './TracksPanel'
+import { renderStory, SAFE_BOTTOM, SAFE_TOP, SAMPLE_FACTOR, STORY_H, STORY_W } from '../render/story'
+import { buildStoryInput, storyText } from '../render/storyInput'
 import { coverDropProps } from './CoverPicker'
 
 const SAMPLE_W = STORY_W / SAMPLE_FACTOR
@@ -63,32 +63,18 @@ export default function StoryPreview() {
   const scene = useMemo(() => buildScene(palette, background), [palette, background])
   const paletteRgb = useMemo(() => sceneRgb(palette, background), [palette, background])
 
-  const input = useMemo<StoryInput | null>(() => {
-    if (!album) return null
-    const byKey = new Map(album.tracks.map((t) => [t.key, t]))
-    const multiDisc = album.tracks.some((t) => t.disc !== album.tracks[0]?.disc)
-    const favs = showFavourites
-      ? favourites.flatMap((k) => {
-          const t = byKey.get(k)
-          return t ? [{ no: trackLabel(t, multiDisc), title: t.title }] : []
-        })
-      : []
-    return {
-      title: album.title,
-      meta: [album.artist, album.year].filter(Boolean).join(' · '),
-      cover: img,
-      coverSize: img ? { w: img.naturalWidth, h: img.naturalHeight } : null,
-      rating,
-      favourites: favs,
-      showLabel,
-      font,
-      tone: textTone,
-      palette: paletteRgb,
-    }
-  }, [album, img, favourites, showFavourites, showLabel, rating, font, textTone, paletteRgb])
+  const input = useMemo(
+    () =>
+      buildStoryInput(
+        { album, favourites, showFavourites, showFavouritesLabel: showLabel, rating, font, textTone },
+        img,
+        paletteRgb,
+      ),
+    [album, img, favourites, showFavourites, showLabel, rating, font, textTone, paletteRgb],
+  )
 
   // Wait for the font files (and the character subsets this text needs).
-  const allText = input ? [input.title, input.meta, ...input.favourites.map((f) => f.no + f.title), 'FAVOURITES0123456789'].join(' ') : ''
+  const allText = storyText(input)
   useEffect(() => {
     let live = true
     ensureFonts(font, allText).then(() => live && setFontsLoaded((n) => n + 1))

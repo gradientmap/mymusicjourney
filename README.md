@@ -18,9 +18,25 @@ Everything runs in your browser. There are no accounts and no server, and your r
 | 4 | Static story on canvas | ✅ Done |
 | 5 | Palette extraction and Mesh blobs | ✅ Done |
 | 6 | Remaining styles, textures, controls | ✅ Done |
-| 7 | Export and sharing | ⏳ Next |
-| 8 | History and backup | |
+| 7 | Export and sharing | ✅ Done |
+| 8 | History and backup | ⏳ Next |
 | 9 | PWA, mobile polish, performance | |
+
+---
+
+## Saving your story
+
+Open the **Export** section at the bottom of the controls.
+
+- **On your Android phone:** tap **Share or save**. The share sheet opens: pick Instagram to post the
+  story straight away, or Photos or Files to keep it. **Download instead** saves the picture to your
+  Downloads folder.
+- **On your PC:** **Download PNG** saves the picture to your Downloads folder. **Copy image** puts it
+  on the clipboard, so you can paste it into another app.
+
+The picture is always exactly 1080 × 1920 pixels and looks the same as the preview. The safe-zone
+guide is never part of it. The file is named after the artist, album and score, for example
+`beyonce-renaissance-88.png`.
 
 ---
 

@@ -825,3 +825,19 @@ input.seed-input {
   background: var(--panel-2, #26262c);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 2px var(--accent);
 }
+/* ---------- Export ---------- */
+.export-main {
+  width: 100%;
+  min-height: 52px;
+  font-size: 1.05rem;
+}
+
+.export-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.export-row:empty {
+  display: none;
+}
