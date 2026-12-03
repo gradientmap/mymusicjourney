@@ -75,7 +75,9 @@ export async function loadRemoteCover(deezerUrl: string | null, artist: string, 
     status: 'failed',
     src: null,
     origin: null,
-    message: "Couldn't get a cover that can be saved. Pick or drop an image file instead.",
+    message: navigator.onLine
+      ? "Couldn't get a cover that can be saved. Pick or drop an image file instead."
+      : "You're offline, so the cover can't load. Connect and tap “Use online cover”, or pick an image file.",
   })
 }
 

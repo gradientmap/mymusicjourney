@@ -1,4 +1,5 @@
-import { useEffect } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import UpdateBanner from './components/UpdateBanner'
 import AlbumPanel from './components/AlbumPanel'
 import StoryPreview from './components/StoryPreview'
 import Section from './components/Section'
@@ -58,42 +59,114 @@ export default function App() {
     void loadRatings()
   }, [])
 
+  const wide = useMediaQuery('(min-width: 900px)')
+
   return (
     <div className="app">
       <div className="preview-pane">
         <StoryPreview />
         <Toolbar />
       </div>
-      <div className="controls">
-        <header className="app-header">
-          <h1>Album Story Maker</h1>
-          <span className="muted">Build {__BUILD_TIME__}</span>
-        </header>
-        <Section title="Album">
-          <AlbumPanel />
-        </Section>
-        <Section title="Rating">
-          <RatingPanel />
-        </Section>
-        <Section title="Tracks">
-          <TracksPanel />
-        </Section>
-        <Section title="Background">
-          <BackgroundPanel />
-        </Section>
-        <Section title="Textures">
-          <TexturesPanel />
-        </Section>
-        <Section title="Text">
-          <TextPanel />
-        </Section>
-        <Section title="Export">
-          <ExportPanel />
-        </Section>
-        <Section title="History">
-          <HistoryPanel />
-        </Section>
+      {wide ? (
+        <div className="controls">
+          <Header />
+          {GROUPS.map((g) => (
+            <Section key={g.id} title={g.title}>
+              <g.Panel />
+            </Section>
+          ))}
+        </div>
+      ) : (
+        <TabbedControls />
+      )}
+      <UpdateBanner />
+    </div>
+  )
+}
+
+const GROUPS = [
+  { id: 'album', title: 'Album', Panel: AlbumPanel },
+  { id: 'rating', title: 'Rating', Panel: RatingPanel },
+  { id: 'tracks', title: 'Tracks', Panel: TracksPanel },
+  { id: 'background', title: 'Background', Panel: BackgroundPanel },
+  { id: 'textures', title: 'Textures', Panel: TexturesPanel },
+  { id: 'text', title: 'Text', Panel: TextPanel },
+  { id: 'export', title: 'Export', Panel: ExportPanel },
+  { id: 'history', title: 'History', Panel: HistoryPanel },
+] as const
+
+type GroupId = (typeof GROUPS)[number]['id']
+
+function Header() {
+  return (
+    <header className="app-header">
+      <h1>Album Story Maker</h1>
+      <span className="muted">Build {__BUILD_TIME__}</span>
+    </header>
+  )
+}
+
+const TAB_KEY = 'tab'
+const savedTab = (): GroupId => {
+  try {
+    const t = localStorage.getItem(TAB_KEY)
+    if (GROUPS.some((g) => g.id === t)) return t as GroupId
+  } catch {
+    // storage blocked: start on Album
+  }
+  return 'album'
+}
+
+/** Phones: one tab per group under the preview; only the open group is shown. */
+function TabbedControls() {
+  const [tab, setTab] = useState<GroupId>(savedTab)
+  const bodyRef = useRef<HTMLDivElement>(null)
+  const barRef = useRef<HTMLDivElement>(null)
+  const group = GROUPS.find((g) => g.id === tab) ?? GROUPS[0]
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(TAB_KEY, tab)
+    } catch {
+      // not important
+    }
+    bodyRef.current?.scrollTo({ top: 0 })
+    barRef.current?.querySelector('.tab-on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }, [tab])
+
+  return (
+    <div className="controls controls-tabs">
+      <div className="tab-bar" role="tablist" aria-label="Controls" ref={barRef}>
+        {GROUPS.map((g) => (
+          <button
+            key={g.id}
+            role="tab"
+            id={`tab-${g.id}`}
+            aria-selected={g.id === tab}
+            aria-controls="tab-panel"
+            className={g.id === tab ? 'tab-on' : ''}
+            onClick={() => setTab(g.id)}
+          >
+            {g.title}
+          </button>
+        ))}
+      </div>
+      <div className="tab-body" id="tab-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} ref={bodyRef}>
+        {tab === 'album' && <Header />}
+        <group.Panel />
       </div>
     </div>
+  )
+}
+
+/** True while the media query matches; follows window resizes. */
+function useMediaQuery(query: string): boolean {
+  return useSyncExternalStore(
+    (cb) => {
+      const m = matchMedia(query)
+      m.addEventListener('change', cb)
+      return () => m.removeEventListener('change', cb)
+    },
+    () => matchMedia(query).matches,
   )
 }

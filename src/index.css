@@ -822,7 +822,7 @@ input.seed-input {
 .swatches li.dragging {
   transition: none;
   z-index: 2;
-  background: var(--panel-2, #26262c);
+  background: var(--raised);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 2px var(--accent);
 }
 /* ---------- Export ---------- */
@@ -917,4 +917,102 @@ input.seed-input {
 
 .history-delete {
   flex: none;
+}
+/* ---------- Phones: tabbed controls ---------- */
+html,
+body {
+  /* No pull-to-refresh: a stray downward swipe would reload and lose the story being edited. */
+  overscroll-behavior-y: none;
+}
+
+.controls-tabs {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+}
+
+.tab-bar {
+  flex: none;
+  display: flex;
+  gap: 4px;
+  padding: 6px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--line);
+  background: #0f0f12;
+}
+
+.tab-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.tab-bar button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.tab-bar button.tab-on {
+  background: var(--panel);
+  color: var(--text, #fff);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.tab-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 12px calc(32px + env(safe-area-inset-bottom));
+}
+
+.tab-body > .app-header {
+  padding-top: 4px;
+}
+
+/* Sliders: sideways drags move the slider, up/down swipes still scroll the panel. */
+input[type='range'] {
+  touch-action: pan-y;
+}
+
+/* ---------- Update banner ---------- */
+.update-banner {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 24px);
+  padding: 8px 8px 8px 16px;
+  border-radius: 14px;
+  background: #24242b;
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  font-size: 0.9rem;
+}
+/* Touch screens: every button at least 44 px, as fingers are less precise than a mouse. */
+@media (pointer: coarse) {
+  .small-btn,
+  .lock-btn,
+  .segmented button {
+    min-height: 44px;
+  }
+
+  .lock-btn {
+    width: 44px;
+  }
+
+  .slider-head {
+    min-height: 44px;
+  }
 }

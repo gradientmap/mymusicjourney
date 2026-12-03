@@ -56,7 +56,9 @@ export default function AlbumPanel() {
       <div className="button-row">
         {album && <ReplaceCoverButton label={cover.status === 'ready' ? 'Replace cover' : 'Pick cover image'} />}
         {album && <button onClick={() => setManual('edit')}>Edit details</button>}
-        {album && cover.origin === 'file' && <button onClick={() => void retryOnlineCover()}>Use online cover</button>}
+        {album && (cover.origin === 'file' || cover.status === 'failed') && (
+          <button onClick={() => void retryOnlineCover()}>Use online cover</button>
+        )}
         <button onClick={() => setManual('new')}>Enter album manually</button>
       </div>
     </div>

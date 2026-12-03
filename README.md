@@ -20,7 +20,22 @@ Everything runs in your browser. There are no accounts and no server, and your r
 | 6 | Remaining styles, textures, controls | ✅ Done |
 | 7 | Export and sharing | ✅ Done |
 | 8 | History and backup | ✅ Done |
-| 9 | PWA, mobile polish, performance | ⏳ Next |
+| 9 | PWA, mobile polish, performance | ✅ Done |
+
+---
+
+## Install it on your Android phone
+
+1. Open https://thatsnowymusic.github.io/mymusicjourney/ in Chrome.
+2. Tap the **⋮** menu, then **Add to Home screen** (or **Install app**), then **Install**.
+3. The app gets its own icon and opens full screen, like a normal app.
+
+Once it has been opened once, it also opens without internet. Search and covers still need a
+connection; the History, saved looks and everything else work offline. (On the PC, Chrome shows a
+small install icon at the right of the address bar, if you want it there too.)
+
+On the phone, the controls sit in tabs under the preview: Album, Rating, Tracks, Background,
+Textures, Text, Export and History. Swipe the row of tabs sideways to see them all.
 
 ---
 
@@ -75,6 +90,8 @@ your history.
 - **Node.js** and **npm** are the tools that build the site on your own computer.
   `npm install` downloads the building blocks the app uses into a `node_modules` folder.
   That folder is never uploaded to GitHub.
+- **The app icons** in `public/icons` are drawn by `scripts/make-icons.mjs`. To change them, edit that
+  file and run `node scripts/make-icons.mjs`.
 
 ---
 
@@ -160,9 +177,13 @@ git commit -m "Describe what changed"
 git push
 ```
 
-After about a minute the live site shows the new version. The small "Build …" time near the top of the
-page tells you which version you're looking at. GitHub caches pages for up to 10 minutes, so if you still see
-the old one, add `?v=` and any number to the end of the address (for example `…/mymusicjourney/?v=3`).
+After about a minute the new version is published. The small "Build …" time near the top of the
+page tells you which version you're looking at.
+
+The app keeps a copy of itself on each device so it can open without internet. When a new version is
+published, a banner says **"A new version is ready"**. Tap **Reload** to switch (or **Later** to finish
+what you're doing first). Nothing reloads by itself, so a story you're editing is never lost. The banner
+can take a few minutes to appear, because GitHub caches pages for up to 10 minutes.
 
 ### Check the site builds without publishing
 

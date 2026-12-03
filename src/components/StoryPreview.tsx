@@ -83,9 +83,10 @@ export default function StoryPreview() {
     }
   }, [font, allText])
 
-  // Canvas pixel size: frame size × screen density, never above export size.
-  // Half that while a slider is dragged, so changes stay smooth on phones.
-  const dpr = (window.devicePixelRatio || 1) * (interacting ? 0.5 : 1)
+  // Canvas pixel size: frame size × screen density (at most 2×, which looks the
+  // same on a small preview and halves the work on 3× phone screens), never
+  // above export size. Half that while a slider is dragged, so changes stay smooth.
+  const dpr = Math.min(2, window.devicePixelRatio || 1) * (interacting ? 0.5 : 1)
   const pxW = Math.min(STORY_W, Math.round(frame.w * dpr))
   const pxH = Math.round((pxW * STORY_H) / STORY_W)
 

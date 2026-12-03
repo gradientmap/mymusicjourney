@@ -71,7 +71,15 @@ export default function HistoryPanel() {
             <li key={e.id} className={e.id === currentId ? 'history-current' : ''}>
               <button className="history-open" onClick={() => reopenRating(e)} aria-label={`Open ${e.album.title} by ${e.album.artist}`}>
                 {e.cover.url ? (
-                  <img className="history-thumb" src={thumb(e.cover.url)} alt="" loading="lazy" referrerPolicy="no-referrer" />
+                  <img
+                    className="history-thumb"
+                    src={thumb(e.cover.url)}
+                    alt=""
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    // Offline (or a moved image): show the empty square instead of a broken icon.
+                    onError={(ev) => (ev.currentTarget.style.visibility = 'hidden')}
+                  />
                 ) : (
                   <span className="history-thumb history-thumb-empty" aria-hidden="true" />
                 )}
