@@ -5,6 +5,7 @@ import type { AlbumInfo, CoverState, LoadState } from './types'
 import type { FontId } from './render/fonts'
 import { DEFAULT_PALETTE, type ExtractedColour } from './lib/palette'
 import { MAX_SEED, randomSeed } from './lib/random'
+import { DEFAULT_BACKGROUND, type BackgroundSettings, type LockKey, type TextureName, type Textures } from './render/settings'
 
 export const MAX_FAVOURITES = 3
 export const MAX_SWATCHES = 8
@@ -24,13 +25,27 @@ export interface Swatch {
   locked: boolean
 }
 
-export type BackgroundStyle = 'mesh'
+export type { BackgroundSettings } from './render/settings'
 
-export interface BackgroundSettings {
-  style: BackgroundStyle
-  seed: number
-  /** 0–1, moves palette colours toward pastel. */
-  lift: number
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
+
+/** Keeps every number inside its range, whatever produced it (sliders, presets, old backups). */
+function sanitise(bg: BackgroundSettings): BackgroundSettings {
+  return {
+    ...bg,
+    seed: clamp(Math.round(bg.seed), 0, MAX_SEED),
+    lift: clamp(bg.lift, 0, 1),
+    scale: clamp(bg.scale, 0.5, 2),
+    rotation: clamp(bg.rotation, -180, 180),
+    warp: clamp(bg.warp, 0, 1),
+    softness: clamp(bg.softness, 0, 1),
+    contrast: clamp(bg.contrast, -1, 1),
+    saturation: clamp(bg.saturation, -1, 1),
+    brightness: clamp(bg.brightness, -1, 1),
+    colourCount: clamp(Math.round(bg.colourCount), 1, MAX_SWATCHES),
+    centreX: clamp(bg.centreX, 0, 1),
+    centreY: clamp(bg.centreY, 0, 1),
+  }
 }
 
 let swatchCounter = 0
@@ -69,7 +84,14 @@ interface State {
   /** Back to the cover's colours in coverage order. */
   resetPalette: () => void
   setBackground: (patch: Partial<BackgroundSettings>) => void
+  setTexture: <K extends TextureName>(name: K, patch: Partial<Textures[K]>) => void
   newSeed: () => void
+  /** Which settings Shuffle look must leave alone. */
+  locks: Partial<Record<LockKey, boolean>>
+  toggleLock: (key: LockKey) => void
+  /** True while a slider is being dragged; the preview then draws at lower resolution. */
+  interacting: boolean
+  setInteracting: (on: boolean) => void
 
   setRating: (rating: number) => void
   setFont: (font: FontId) => void
@@ -99,7 +121,18 @@ export const useStore = create<State>()((set, get) => ({
   textTone: 'auto',
   showSafeZone: false,
   palette: toSwatches(DEFAULT_PALETTE),
-  background: { style: 'mesh', seed: randomSeed(), lift: 0 },
+  background: { ...DEFAULT_BACKGROUND, seed: randomSeed() },
+  locks: {},
+  interacting: false,
+
+  toggleLock: (key) => set({ locks: { ...get().locks, [key]: !get().locks[key] } }),
+  setInteracting: (interacting) => {
+    if (get().interacting !== interacting) set({ interacting })
+  },
+  setTexture: (name, patch) => {
+    const bg = get().background
+    set({ background: { ...bg, textures: { ...bg.textures, [name]: { ...bg.textures[name], ...patch } } } })
+  },
 
   setExtractedPalette: (colours) => {
     const next = toSwatches(colours)
@@ -134,12 +167,7 @@ export const useStore = create<State>()((set, get) => ({
     set({ palette: next })
   },
 
-  setBackground: (patch) => {
-    const bg = { ...get().background, ...patch }
-    bg.seed = Math.min(MAX_SEED, Math.max(0, Math.round(bg.seed)))
-    bg.lift = Math.min(1, Math.max(0, bg.lift))
-    set({ background: bg })
-  },
+  setBackground: (patch) => set({ background: sanitise({ ...get().background, ...patch }) }),
 
   newSeed: () => set({ background: { ...get().background, seed: randomSeed() } }),
 

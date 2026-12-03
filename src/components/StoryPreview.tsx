@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../store'
 import { loadImage } from '../lib/imageCache'
 import { ensureFonts } from '../render/fonts'
-import { renderBackground } from '../render/background'
+import { applyStoryGrain, renderBackground } from '../render/background'
 import { buildScene, sceneRgb } from '../render/scene'
 import { renderStory, SAFE_BOTTOM, SAFE_TOP, SAMPLE_FACTOR, STORY_H, STORY_W, type StoryInput } from '../render/story'
 import { trackLabel } from './TracksPanel'
@@ -23,6 +23,7 @@ export default function StoryPreview() {
   const showSafeZone = useStore((s) => s.showSafeZone)
   const palette = useStore((s) => s.palette)
   const background = useStore((s) => s.background)
+  const interacting = useStore((s) => s.interacting)
 
   const stageRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -97,7 +98,8 @@ export default function StoryPreview() {
   }, [font, allText])
 
   // Canvas pixel size: frame size × screen density, never above export size.
-  const dpr = window.devicePixelRatio || 1
+  // Half that while a slider is dragged, so changes stay smooth on phones.
+  const dpr = (window.devicePixelRatio || 1) * (interacting ? 0.5 : 1)
   const pxW = Math.min(STORY_W, Math.round(frame.w * dpr))
   const pxH = Math.round((pxW * STORY_H) / STORY_W)
 
@@ -138,9 +140,10 @@ export default function StoryPreview() {
         ctx.setTransform(1, 0, 0, 1, 0, 0)
         ctx.drawImage(bg.canvas, 0, 0)
       }
+      applyStoryGrain(ctx, pxW, pxH, scene)
     })
     return () => cancelAnimationFrame(id)
-  }, [input, bg, sample, pxW, pxH, fontsLoaded])
+  }, [input, bg, sample, pxW, pxH, fontsLoaded, scene])
 
   return (
     <div className="story-stage" ref={stageRef} {...coverDropProps()}>

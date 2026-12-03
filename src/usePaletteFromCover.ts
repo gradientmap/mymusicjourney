@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { useStore } from './store'
 import { loadImage } from './lib/imageCache'
 import { DEFAULT_PALETTE, extractPalette } from './lib/palette'
+import { withoutHistory } from './history'
 
 export function usePaletteFromCover() {
   const status = useStore((s) => s.cover.status)
@@ -10,8 +11,9 @@ export function usePaletteFromCover() {
 
   useEffect(() => {
     const { setExtractedPalette } = useStore.getState()
+    // New cover colours aren't an edit the user made, so they skip undo.
     if (status === 'none') {
-      setExtractedPalette(DEFAULT_PALETTE)
+      withoutHistory(() => setExtractedPalette(DEFAULT_PALETTE))
       return
     }
     if (status !== 'ready' || !src) return
@@ -19,7 +21,7 @@ export function usePaletteFromCover() {
     loadImage(src).then((img) => {
       if (!live) return
       const colours = extractPalette(img, img.naturalWidth, img.naturalHeight)
-      setExtractedPalette(colours.length ? colours : DEFAULT_PALETTE)
+      withoutHistory(() => setExtractedPalette(colours.length ? colours : DEFAULT_PALETTE))
     })
     return () => {
       live = false
