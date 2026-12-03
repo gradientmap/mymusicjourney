@@ -748,17 +748,6 @@ input.rating-number {
   font-size: 1.2rem;
 }
 
-/* Small phones: keep the toolbar on one row. */
-@media (max-width: 420px) {
-  .toolbar .wide-only {
-    display: none;
-  }
-
-  .toolbar {
-    gap: 4px;
-  }
-}
-
 .toolbar > button.toolbar-icon {
   display: inline-flex;
   align-items: center;

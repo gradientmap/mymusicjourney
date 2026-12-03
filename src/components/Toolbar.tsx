@@ -30,8 +30,8 @@ export default function Toolbar() {
       >
         <ResetIcon />
       </button>
-      <button onClick={shuffle} className="icon-text-btn" aria-label="Shuffle look" title="Random look; locked settings and the palette stay">
-        <DiceIcon /> Shuffle<span className="wide-only"> look</span>
+      <button onClick={shuffle} className="toolbar-icon" aria-label="Shuffle look" title="Shuffle look: random style and settings; locked settings and the palette stay">
+        <DiceIcon />
       </button>
       <label className="toggle toggle-small">
         <input type="checkbox" checked={showSafeZone} onChange={(e) => setShowSafeZone(e.target.checked)} />
