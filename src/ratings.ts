@@ -3,7 +3,7 @@
 // web address (Deezer's terms don't allow keeping the images).
 import { get, set } from 'idb-keyval'
 import { create } from 'zustand'
-import { useStore, type Swatch, type TextTone } from './store'
+import { DEFAULT_LOOK, MAX_COVER_RADIUS, useStore, type BarMode, type GlassStyle, type Swatch, type TextTone } from './store'
 import { cancelPendingLoads, loadSavedCover } from './actions'
 import { clearHistory, withoutHistory } from './history'
 import { mergePresets, upgradeBackground, usePresets, type Preset } from './presets'
@@ -26,6 +26,11 @@ export interface RatingEntry {
     palette: Swatch[]
     font: FontId
     textTone: TextTone
+    barMode: BarMode
+    barColour: string
+    coverRadius: number
+    glass: GlassStyle
+    glassStrength: number
   }
 }
 
@@ -74,7 +79,17 @@ export async function saveCurrent(): Promise<RatingEntry> {
     favourites: s.favourites,
     showFavourites: s.showFavourites,
     showFavouritesLabel: s.showFavouritesLabel,
-    design: { background: s.background, palette: s.palette, font: s.font, textTone: s.textTone },
+    design: {
+      background: s.background,
+      palette: s.palette,
+      font: s.font,
+      textTone: s.textTone,
+      barMode: s.barMode,
+      barColour: s.barColour,
+      coverRadius: s.coverRadius,
+      glass: s.glass,
+      glassStrength: s.glassStrength,
+    },
   })
   const rest = useRatings.getState().entries.filter((e) => e.id !== entry.id)
   try {
@@ -106,6 +121,11 @@ export function reopenRating(e: RatingEntry) {
       rating: e.rating,
       font: e.design.font,
       textTone: e.design.textTone,
+      barMode: e.design.barMode,
+      barColour: e.design.barColour,
+      coverRadius: e.design.coverRadius,
+      glass: e.design.glass,
+      glassStrength: e.design.glassStrength,
     })
     s.setBackground(structuredClone(e.design.background))
     if (palette.length) {
@@ -188,6 +208,9 @@ export async function importBackup(file: File): Promise<ImportResult> {
   return result
 }
 
+const num = (v: unknown, fallback: number, lo: number, hi: number) =>
+  typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : fallback
+
 /** Checks one saved entry (from storage or a backup file) and fills in anything missing. */
 function clean(raw: unknown): RatingEntry | null {
   const e = raw as Partial<RatingEntry> | null
@@ -227,6 +250,12 @@ function clean(raw: unknown): RatingEntry | null {
       })),
       font: d.font && d.font in FONTS ? d.font : 'rubik',
       textTone: d.textTone === 'light' || d.textTone === 'dark' ? d.textTone : 'auto',
+      // Saves from before the bar colour setting had an album-coloured bar.
+      barMode: d.barMode === 'text' || d.barMode === 'album' || d.barMode === 'custom' ? d.barMode : 'album',
+      barColour: typeof d.barColour === 'string' && /^#[0-9a-f]{6}$/i.test(d.barColour) ? d.barColour : DEFAULT_LOOK.barColour,
+      coverRadius: num(d.coverRadius, DEFAULT_LOOK.coverRadius, 0, MAX_COVER_RADIUS),
+      glass: d.glass === 'sheen' || d.glass === 'frame' ? d.glass : 'off',
+      glassStrength: num(d.glassStrength, DEFAULT_LOOK.glassStrength, 0, 1),
     },
   }
 }

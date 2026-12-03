@@ -7,7 +7,21 @@ const LIMIT = 20
 const BURST_MS = 700
 
 type S = ReturnType<typeof useStore.getState>
-const KEYS = ['background', 'palette', 'font', 'textTone', 'rating', 'favourites', 'showFavourites', 'showFavouritesLabel'] as const
+const KEYS = [
+  'background',
+  'palette',
+  'font',
+  'textTone',
+  'barMode',
+  'barColour',
+  'coverRadius',
+  'glass',
+  'glassStrength',
+  'rating',
+  'favourites',
+  'showFavourites',
+  'showFavouritesLabel',
+] as const
 type Snapshot = Pick<S, (typeof KEYS)[number]>
 
 const snap = (s: S): Snapshot => Object.fromEntries(KEYS.map((k) => [k, s[k]])) as Snapshot

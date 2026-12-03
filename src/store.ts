@@ -11,6 +11,22 @@ export const MAX_FAVOURITES = 3
 export const MAX_SWATCHES = 8
 
 export type TextTone = 'auto' | 'light' | 'dark'
+/** Rating bar colour: same white/black as the text, picked from the album colours, or chosen by hand. */
+export type BarMode = 'text' | 'album' | 'custom'
+export type GlassStyle = 'off' | 'sheen' | 'frame'
+
+/** Defaults for the look settings outside the background, used by "Reset all". */
+export const DEFAULT_LOOK = {
+  font: 'rubik' as FontId,
+  textTone: 'auto' as TextTone,
+  barMode: 'text' as BarMode,
+  barColour: '#ffffff',
+  /** Cover corner radius in story pixels at the standard 720 px cover; 360 makes a circle. */
+  coverRadius: 24,
+  glass: 'off' as GlassStyle,
+  glassStrength: 0.6,
+}
+export const MAX_COVER_RADIUS = 360
 
 export interface Swatch {
   id: string
@@ -72,6 +88,11 @@ interface State {
   rating: number
   font: FontId
   textTone: TextTone
+  barMode: BarMode
+  barColour: string
+  coverRadius: number
+  glass: GlassStyle
+  glassStrength: number
   /** Editor only, never exported. */
   showSafeZone: boolean
   palette: Swatch[]
@@ -103,6 +124,15 @@ interface State {
   setRating: (rating: number) => void
   setFont: (font: FontId) => void
   setTextTone: (tone: TextTone) => void
+  setBarMode: (mode: BarMode) => void
+  setBarColour: (hex: string) => void
+  setCoverLook: (patch: Partial<Pick<State, 'coverRadius' | 'glass' | 'glassStrength'>>) => void
+  /**
+   * Back to the default design: background, textures, cover colours, font,
+   * text and bar colour, cover look. Keeps the album, rating, favourites and
+   * seed, and never touches saved looks or history. Undo brings it back.
+   */
+  resetDesign: () => void
   setShowSafeZone: (on: boolean) => void
   /** Replace the album with a different one. Clears favourites. */
   setAlbum: (album: AlbumInfo) => void
@@ -124,8 +154,7 @@ export const useStore = create<State>()((set, get) => ({
   showFavourites: true,
   showFavouritesLabel: true,
   rating: 75,
-  font: 'rubik',
-  textTone: 'auto',
+  ...DEFAULT_LOOK,
   showSafeZone: false,
   palette: toSwatches(DEFAULT_PALETTE),
   background: { ...DEFAULT_BACKGROUND, seed: randomSeed() },
@@ -192,6 +221,28 @@ export const useStore = create<State>()((set, get) => ({
   setRating: (rating) => set({ rating: Math.round(Math.min(100, Math.max(0, rating))) }),
   setFont: (font) => set({ font }),
   setTextTone: (textTone) => set({ textTone }),
+  setBarMode: (barMode) => set({ barMode }),
+  setBarColour: (barColour) => set({ barColour }),
+  setCoverLook: (patch) =>
+    set({
+      ...patch,
+      ...(patch.coverRadius !== undefined && { coverRadius: clamp(Math.round(patch.coverRadius), 0, MAX_COVER_RADIUS) }),
+      ...(patch.glassStrength !== undefined && { glassStrength: clamp(patch.glassStrength, 0, 1) }),
+    }),
+
+  resetDesign: () => {
+    // The cover's own colours in coverage order; colours kept from other albums go.
+    const fromCover = get()
+      .palette.filter((s) => s.coverage > 0)
+      .sort((a, b) => b.coverage - a.coverage)
+      .map((s) => ({ ...s, hex: s.extracted, enabled: true, locked: false }))
+    set({
+      ...DEFAULT_LOOK,
+      background: { ...DEFAULT_BACKGROUND, seed: get().background.seed },
+      palette: fromCover.length ? fromCover : toSwatches(DEFAULT_PALETTE),
+    })
+  },
+
   setShowSafeZone: (showSafeZone) => set({ showSafeZone }),
 
   setAlbum: (album) => set({ album, favourites: [], keepPaletteOnce: false }),

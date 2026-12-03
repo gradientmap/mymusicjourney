@@ -4,7 +4,7 @@ import { MAX_SEED } from '../lib/random'
 import { backgroundMode } from '../render/background'
 import { DEFAULT_BACKGROUND, usesAngle, usesCentre } from '../render/settings'
 import { addPreset, deletePreset, usePresets } from '../presets'
-import { DiceIcon, EyeIcon, GripIcon, LockIcon } from './Icons'
+import { DiceIcon, EyeIcon, GripIcon, LockIcon, ResetIcon } from './Icons'
 import { useDragReorder } from './useDragReorder'
 import { LockButton, Slider, SubHead, pct, signedPct } from './Controls'
 import StylePicker from './StylePicker'
@@ -111,6 +111,21 @@ function Adjustments() {
       <summary className="sub-head fold-head">
         <span>Adjust</span>
         {edited > 0 && <span className="fold-badge">{edited} changed</span>}
+        <button
+          type="button"
+          className="lock-btn reset-btn fold-head-reset"
+          disabled={ADJUST_KEYS.every((k) => bg[k] === D[k])}
+          aria-label="Reset all adjustments"
+          title="Reset all adjustments"
+          onClick={(e) => {
+            // Don't open or close the group.
+            e.preventDefault()
+            e.stopPropagation()
+            resetAll()
+          }}
+        >
+          <ResetIcon />
+        </button>
       </summary>
       <div className="stack fold-body">
         <Slider label="Zoom" value={bg.scale} min={0.5} max={2} step={0.01} format={(v) => `${v.toFixed(2)}×`} onChange={(v) => setBackground({ scale: v })} lock="scale" reset={D.scale} />

@@ -1,25 +1,38 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useShallow } from 'zustand/react/shallow'
 import { useStore } from '../store'
 import { loadImage } from '../lib/imageCache'
 import { ensureFonts } from '../render/fonts'
 import { applyStoryGrain, renderBackground } from '../render/background'
 import { buildScene, sceneRgb } from '../render/scene'
 import { renderStory, SAFE_BOTTOM, SAFE_TOP, SAMPLE_FACTOR, STORY_H, STORY_W } from '../render/story'
-import { buildStoryInput, storyText } from '../render/storyInput'
+import { buildStoryInput, storyText, type StoryState } from '../render/storyInput'
 import { coverDropProps } from './CoverPicker'
 
 const SAMPLE_W = STORY_W / SAMPLE_FACTOR
 const SAMPLE_H = STORY_H / SAMPLE_FACTOR
 
 export default function StoryPreview() {
-  const album = useStore((s) => s.album)
+  const story = useStore(
+    useShallow(
+      (s): StoryState => ({
+        album: s.album,
+        favourites: s.favourites,
+        showFavourites: s.showFavourites,
+        showFavouritesLabel: s.showFavouritesLabel,
+        rating: s.rating,
+        font: s.font,
+        textTone: s.textTone,
+        barMode: s.barMode,
+        barColour: s.barColour,
+        coverRadius: s.coverRadius,
+        glass: s.glass,
+        glassStrength: s.glassStrength,
+      }),
+    ),
+  )
+  const { album, font } = story
   const cover = useStore((s) => s.cover)
-  const favourites = useStore((s) => s.favourites)
-  const showFavourites = useStore((s) => s.showFavourites)
-  const showLabel = useStore((s) => s.showFavouritesLabel)
-  const rating = useStore((s) => s.rating)
-  const font = useStore((s) => s.font)
-  const textTone = useStore((s) => s.textTone)
   const showSafeZone = useStore((s) => s.showSafeZone)
   const palette = useStore((s) => s.palette)
   const background = useStore((s) => s.background)
@@ -63,15 +76,7 @@ export default function StoryPreview() {
   const scene = useMemo(() => buildScene(palette, background), [palette, background])
   const paletteRgb = useMemo(() => sceneRgb(palette, background), [palette, background])
 
-  const input = useMemo(
-    () =>
-      buildStoryInput(
-        { album, favourites, showFavourites, showFavouritesLabel: showLabel, rating, font, textTone },
-        img,
-        paletteRgb,
-      ),
-    [album, img, favourites, showFavourites, showLabel, rating, font, textTone, paletteRgb],
-  )
+  const input = useMemo(() => buildStoryInput(story, img, paletteRgb), [story, img, paletteRgb])
 
   // Wait for the font files (and the character subsets this text needs).
   const allText = storyText(input)

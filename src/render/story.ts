@@ -33,6 +33,10 @@ export interface StoryInput {
   tone: 'auto' | Tone
   /** Album colours, best first. Empty until palette extraction exists. */
   palette: RGB[]
+  /** Rating bar colour: as the text (white/black), from the album colours, or a chosen colour. */
+  bar: { mode: 'text' | 'album' | 'custom'; custom: RGB }
+  /** Corner radius (story px at a 720 px cover; half the size = circle) and glass effect. */
+  coverLook: { radius: number; glass: 'off' | 'sheen' | 'frame'; strength: number }
 }
 
 // ---------- Text measuring ----------
@@ -232,28 +236,114 @@ function clearShadow(ctx: CanvasRenderingContext2D) {
   ctx.shadowOffsetY = 0
 }
 
-function drawCover(ctx: CanvasRenderingContext2D, r: Rect, input: StoryInput, scale: number) {
-  const radius = 24 * (r.w / 720)
-  ctx.save()
+function dropShadow(ctx: CanvasRenderingContext2D, scale: number, size: number) {
   ctx.shadowColor = 'rgba(0, 0, 0, 0.45)'
-  ctx.shadowBlur = 70 * scale
-  ctx.shadowOffsetY = 28 * scale
+  ctx.shadowBlur = 70 * scale * (size / 720)
+  ctx.shadowOffsetY = 28 * scale * (size / 720)
+}
+
+function drawCover(ctx: CanvasRenderingContext2D, outer: Rect, input: StoryInput, scale: number, background: CanvasImageSource) {
+  const look = input.coverLook
+  const k = look.strength
+  const radiusFor = (w: number) => Math.min(w / 2, look.radius * (w / 720))
+
+  // Frosted glass frame: a pane of blurred background around the cover, which
+  // sits inside it. The frame takes the cover's place in the layout.
+  let r = outer
+  if (look.glass === 'frame') {
+    const pad = Math.round(outer.w * 0.045)
+    const fr = radiusFor(outer.w) + (look.radius > 0 ? pad * 0.6 : 0)
+    r = { x: outer.x + pad, y: outer.y + pad, w: outer.w - pad * 2, h: outer.h - pad * 2 }
+    ctx.save()
+    dropShadow(ctx, scale, outer.w)
+    ctx.shadowColor = `rgba(0, 0, 0, ${0.3 * k + 0.1})`
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.01)'
+    ctx.beginPath()
+    ctx.roundRect(outer.x, outer.y, outer.w, outer.h, fr)
+    ctx.fill()
+    ctx.restore()
+    // Blurred copy of the background behind the pane (filters ignore the transform, so scale by hand).
+    ctx.save()
+    ctx.beginPath()
+    ctx.roundRect(outer.x, outer.y, outer.w, outer.h, fr)
+    ctx.clip()
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.filter = `blur(${Math.max(1, 26 * scale)}px) saturate(1.3)`
+    ctx.drawImage(background, 0, 0, ctx.canvas.width, ctx.canvas.height)
+    ctx.filter = 'none'
+    ctx.setTransform(scale, 0, 0, scale, 0, 0)
+    // Milky tint, brighter at the top like light on glass.
+    const tint = ctx.createLinearGradient(0, outer.y, 0, outer.y + outer.h)
+    tint.addColorStop(0, `rgba(255, 255, 255, ${0.1 + 0.22 * k})`)
+    tint.addColorStop(1, `rgba(255, 255, 255, ${0.04 + 0.1 * k})`)
+    ctx.fillStyle = tint
+    ctx.fillRect(outer.x, outer.y, outer.w, outer.h)
+    ctx.restore()
+    // Bright edge.
+    ctx.save()
+    const edge = ctx.createLinearGradient(outer.x, outer.y, outer.x + outer.w, outer.y + outer.h)
+    edge.addColorStop(0, `rgba(255, 255, 255, ${0.35 + 0.45 * k})`)
+    edge.addColorStop(1, `rgba(255, 255, 255, ${0.1 + 0.15 * k})`)
+    ctx.strokeStyle = edge
+    ctx.lineWidth = 2.5
+    ctx.beginPath()
+    ctx.roundRect(outer.x + 1.25, outer.y + 1.25, outer.w - 2.5, outer.h - 2.5, Math.max(0, fr - 1.25))
+    ctx.stroke()
+    ctx.restore()
+  }
+
+  const radius = radiusFor(r.w)
+  ctx.save()
+  if (look.glass === 'frame') {
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.3)'
+    ctx.shadowBlur = 24 * scale
+    ctx.shadowOffsetY = 8 * scale
+  } else dropShadow(ctx, scale, r.w)
   ctx.fillStyle = input.cover ? '#000' : 'rgba(255, 255, 255, 0.12)'
   ctx.beginPath()
   ctx.roundRect(r.x, r.y, r.w, r.h, radius)
   ctx.fill()
   ctx.restore()
 
+  ctx.save()
+  ctx.beginPath()
+  ctx.roundRect(r.x, r.y, r.w, r.h, radius)
+  ctx.clip()
   if (input.cover && input.coverSize) {
     // Crop non-square images to the centre square.
     const { w, h } = input.coverSize
     const s = Math.min(w, h)
-    ctx.save()
-    ctx.beginPath()
-    ctx.roundRect(r.x, r.y, r.w, r.h, radius)
-    ctx.clip()
     ctx.imageSmoothingQuality = 'high'
     ctx.drawImage(input.cover, (w - s) / 2, (h - s) / 2, s, s, r.x, r.y, r.w, r.h)
+  }
+
+  // Glass sheen: a glossy highlight across the cover, like light on a jewel case.
+  if (look.glass === 'sheen') {
+    const g = ctx.createLinearGradient(r.x, r.y, r.x + r.w * 0.85, r.y + r.h)
+    g.addColorStop(0, `rgba(255, 255, 255, ${0.42 * k})`)
+    g.addColorStop(0.32, `rgba(255, 255, 255, ${0.12 * k})`)
+    g.addColorStop(0.33, `rgba(255, 255, 255, ${0.02 * k})`)
+    g.addColorStop(0.62, 'rgba(255, 255, 255, 0)')
+    g.addColorStop(0.64, `rgba(255, 255, 255, ${0.08 * k})`)
+    g.addColorStop(0.7, 'rgba(255, 255, 255, 0)')
+    g.addColorStop(1, `rgba(0, 0, 0, ${0.22 * k})`)
+    ctx.fillStyle = g
+    ctx.fillRect(r.x, r.y, r.w, r.h)
+  }
+  ctx.restore()
+
+  if (look.glass === 'sheen') {
+    // Thin bright rim, strongest at the top left where the light hits.
+    const rim = ctx.createLinearGradient(r.x, r.y, r.x + r.w, r.y + r.h)
+    rim.addColorStop(0, `rgba(255, 255, 255, ${0.75 * k})`)
+    rim.addColorStop(0.5, `rgba(255, 255, 255, ${0.15 * k})`)
+    rim.addColorStop(1, `rgba(255, 255, 255, ${0.35 * k})`)
+    ctx.save()
+    ctx.strokeStyle = rim
+    ctx.lineWidth = 3
+    ctx.beginPath()
+    ctx.roundRect(r.x + 1.5, r.y + 1.5, r.w - 3, r.h - 3, Math.max(0, radius - 1.5))
+    ctx.stroke()
     ctx.restore()
   }
 }
@@ -278,7 +368,7 @@ export function renderStory(
   ctx.drawImage(background, 0, 0, ctx.canvas.width, ctx.canvas.height)
   ctx.setTransform(scale, 0, 0, scale, 0, 0)
 
-  drawCover(ctx, L.cover, input, scale)
+  drawCover(ctx, L.cover, input, scale, background)
 
   const tone = (rect: Rect): Tone => (input.tone === 'auto' ? pickTone(sample, rect, SAMPLE_FACTOR) : input.tone)
   const colour = (t: Tone, a = 1) => rgbCss(t === 'light' ? LIGHT : DARK, a)
@@ -306,7 +396,13 @@ export function renderStory(
   // Rating bar
   const barArea = { x: L.bar.x, y: L.bar.y - KNOB_D / 2, w: L.bar.w, h: KNOB_D + L.bar.h }
   const barTone = tone(barArea)
-  const barColour = pickBarColour(input.palette, sample, barArea, SAMPLE_FACTOR, barTone === 'light' ? LIGHT : DARK)
+  const toneColour = barTone === 'light' ? LIGHT : DARK
+  const barColour =
+    input.bar.mode === 'album'
+      ? pickBarColour(input.palette, sample, barArea, SAMPLE_FACTOR, toneColour)
+      : input.bar.mode === 'custom'
+        ? input.bar.custom
+        : toneColour
   const fillW = (L.bar.w * input.rating) / 100
   clearShadow(ctx)
   ctx.fillStyle = colour(barTone, 0.28)

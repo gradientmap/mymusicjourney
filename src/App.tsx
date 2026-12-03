@@ -6,6 +6,7 @@ import Section from './components/Section'
 import TracksPanel from './components/TracksPanel'
 import RatingPanel from './components/RatingPanel'
 import TextPanel from './components/TextPanel'
+import CoverPanel from './components/CoverPanel'
 import BackgroundPanel from './components/BackgroundPanel'
 import TexturesPanel from './components/TexturesPanel'
 import Toolbar from './components/Toolbar'
@@ -88,6 +89,7 @@ const GROUPS = [
   { id: 'album', title: 'Album', Panel: AlbumPanel },
   { id: 'rating', title: 'Rating', Panel: RatingPanel },
   { id: 'tracks', title: 'Tracks', Panel: TracksPanel },
+  { id: 'cover', title: 'Cover', Panel: CoverPanel },
   { id: 'background', title: 'Background', Panel: BackgroundPanel },
   { id: 'textures', title: 'Textures', Panel: TexturesPanel },
   { id: 'text', title: 'Text', Panel: TextPanel },

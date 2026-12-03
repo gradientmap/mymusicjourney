@@ -57,7 +57,7 @@ guide is never part of it. The file is named after the artist, album and score, 
 
 Every story you export is saved in the **History** section, and **Save to history** saves without
 exporting. There is one entry per album: saving the same album again updates it. Tap an entry to
-reopen it exactly as you left it (rating, favourites, colours, background and font).
+reopen it exactly as you left it (rating, favourites, colours, background, font, bar colour and cover style).
 
 - History is kept **only in the browser on that device**. Your PC and your phone each have their own.
 - Cover pictures aren't stored, only their web address, so reopening needs an internet connection to

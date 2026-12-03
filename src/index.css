@@ -600,6 +600,30 @@ input.rating-number {
   cursor: pointer;
 }
 
+.bar-custom {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.bar-quick {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.bar-chip {
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
 .swatch-info {
   flex: 1;
   min-width: 0;
@@ -724,6 +748,23 @@ input.rating-number {
   font-size: 1.2rem;
 }
 
+/* Small phones: keep the toolbar on one row. */
+@media (max-width: 420px) {
+  .toolbar .wide-only {
+    display: none;
+  }
+
+  .toolbar {
+    gap: 4px;
+  }
+}
+
+.toolbar > button.toolbar-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .preset-list {
   list-style: none;
   margin: 0;
@@ -764,6 +805,14 @@ input.seed-input {
 
 .fold[open] > summary::after {
   transform: none;
+}
+
+.fold-head .fold-head-reset {
+  margin-left: auto;
+}
+
+.fold > summary.fold-head:has(.fold-head-reset)::after {
+  margin-left: 4px;
 }
 
 .fold:not([open]) > summary::after {
@@ -1010,6 +1059,13 @@ input[type='range'] {
 
   .lock-btn {
     width: 44px;
+  }
+
+  .bar-chip {
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    min-height: 40px;
   }
 
   .slider-head {

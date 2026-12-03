@@ -3,10 +3,25 @@
 import type { useStore } from '../store'
 import { trackLabel } from '../components/TracksPanel'
 import type { RGB } from './contrast'
+import { hexToRgb } from '../lib/color'
 import type { StoryInput } from './story'
 
 type State = ReturnType<typeof useStore.getState>
-export type StoryState = Pick<State, 'album' | 'favourites' | 'showFavourites' | 'showFavouritesLabel' | 'rating' | 'font' | 'textTone'>
+export type StoryState = Pick<
+  State,
+  | 'album'
+  | 'favourites'
+  | 'showFavourites'
+  | 'showFavouritesLabel'
+  | 'rating'
+  | 'font'
+  | 'textTone'
+  | 'barMode'
+  | 'barColour'
+  | 'coverRadius'
+  | 'glass'
+  | 'glassStrength'
+>
 
 export function buildStoryInput(s: StoryState, cover: HTMLImageElement | null, palette: RGB[]): StoryInput | null {
   const album = s.album
@@ -30,6 +45,8 @@ export function buildStoryInput(s: StoryState, cover: HTMLImageElement | null, p
     font: s.font,
     tone: s.textTone,
     palette,
+    bar: { mode: s.barMode, custom: hexToRgb(s.barColour) },
+    coverLook: { radius: s.coverRadius, glass: s.glass, strength: s.glassStrength },
   }
 }
 
