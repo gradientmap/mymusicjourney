@@ -13,8 +13,8 @@ Everything runs in your browser. There are no accounts and no server, and your r
 | Step | What | Status |
 | --- | --- | --- |
 | 1 | Scaffold and deploy | ✅ Done |
-| 2 | Cover image test (Deezer / iTunes) | ⏳ Next |
-| 3 | Search and album details | |
+| 2 | Cover image test (Deezer / iTunes) | ✅ Done |
+| 3 | Search and album details | ⏳ Next |
 | 4 | Static story on canvas | |
 | 5 | Palette extraction and Mesh blobs | |
 | 6 | Remaining styles, textures, controls | |
@@ -120,8 +120,9 @@ git commit -m "Describe what changed"
 git push
 ```
 
-After about a minute the live site shows the new version. The small "Build …" time at the bottom of the
-placeholder page tells you which version you're looking at. If your phone still shows the old one, refresh the page.
+After about a minute the live site shows the new version. The small "Build …" time near the top of the
+page tells you which version you're looking at. GitHub caches pages for up to 10 minutes, so if you still see
+the old one, add `?v=` and any number to the end of the address (for example `…/mymusicjourney/?v=3`).
 
 ### Check the site builds without publishing
 
@@ -145,7 +146,19 @@ npm run build
 
 ## Test results
 
-### Cover images (build step 2)
+### Cover images (build step 2, tested 3 December 2026)
 
-Not tested yet. This section will record whether Deezer and iTunes cover images can be exported
-on desktop Chrome and Android Chrome.
+Question: can album covers from Deezer and iTunes be drawn into the story and saved as a PNG?
+(If a website's images don't give permission, the browser blocks saving the picture. This is called a "tainted canvas".)
+
+Tested from the live site (`https://thatsnowymusic.github.io/mymusicjourney/`) with three albums:
+Daft Punk – Discovery, Frank Ocean – Blonde, Charli xcx – BRAT.
+
+| Device | Deezer cover (`cover_xl`, 1000×1000) | iTunes cover (1200×1200) |
+| --- | --- | --- |
+| Windows, Chrome 156 | ✅ Exports (3/3) | ✅ Exports (3/3) |
+| Android, Chrome | ✅ Exports (3/3) | ✅ Exports (3/3) |
+
+**Result:** Deezer covers can be used directly. iTunes stays as the backup if a Deezer cover fails, and
+picking an image file from the device is the last fallback. The app still tests every cover before export,
+in case either service changes its settings.
