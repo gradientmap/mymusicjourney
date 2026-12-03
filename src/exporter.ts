@@ -59,11 +59,11 @@ export async function renderExport(): Promise<ExportResult> {
       reject(new Error('This cover can’t be exported. Use “Replace cover” to pick an image file instead.'))
     }
   })
-  return { blob, name: fileName(s.album.artist, s.album.title, s.rating) }
+  return { blob, name: fileName(s.album.artist, s.album.title, s.showRating ? s.rating : null) }
 }
 
-/** "artist-album-score.png": lowercase, accents dropped, anything else unsafe → hyphens. */
-export function fileName(artist: string, album: string, score: number): string {
+/** "artist-album-score.png" ("artist-album.png" with the rating hidden): lowercase, accents dropped, anything else unsafe → hyphens. */
+export function fileName(artist: string, album: string, score: number | null): string {
   const slug = (t: string) =>
     t
       .normalize('NFKD')
@@ -71,7 +71,7 @@ export function fileName(artist: string, album: string, score: number): string {
       .toLowerCase()
       .replace(/[^\p{L}\p{N}]+/gu, '-')
       .replace(/^-+|-+$/g, '')
-  const parts = [slug(artist), slug(album), String(score)].filter(Boolean)
+  const parts = [slug(artist), slug(album), score === null ? '' : String(score)].filter(Boolean)
   return `${parts.join('-').slice(0, 120)}.png`
 }
 

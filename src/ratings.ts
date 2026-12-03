@@ -18,6 +18,8 @@ export interface RatingEntry {
   album: AlbumInfo
   cover: { url: string | null; origin: CoverOrigin | null }
   rating: number
+  /** Whether the bar and score are drawn on the story. */
+  showRating: boolean
   favourites: string[]
   showFavourites: boolean
   showFavouritesLabel: boolean
@@ -76,6 +78,7 @@ export async function saveCurrent(): Promise<RatingEntry> {
     album: s.album,
     cover: { url: remote ? s.cover.src : null, origin: s.cover.status === 'ready' ? s.cover.origin : null },
     rating: s.rating,
+    showRating: s.showRating,
     favourites: s.favourites,
     showFavourites: s.showFavourites,
     showFavouritesLabel: s.showFavouritesLabel,
@@ -119,6 +122,7 @@ export function reopenRating(e: RatingEntry) {
       showFavourites: e.showFavourites,
       showFavouritesLabel: e.showFavouritesLabel,
       rating: e.rating,
+      showRating: e.showRating,
       font: e.design.font,
       textTone: e.design.textTone,
       barMode: e.design.barMode,
@@ -235,6 +239,7 @@ function clean(raw: unknown): RatingEntry | null {
       origin: e.cover?.origin === 'deezer' || e.cover?.origin === 'itunes' || e.cover?.origin === 'file' ? e.cover.origin : null,
     },
     rating: typeof e.rating === 'number' ? Math.round(Math.min(100, Math.max(0, e.rating))) : 0,
+    showRating: e.showRating !== false,
     favourites: Array.isArray(e.favourites) ? e.favourites.filter((k) => typeof k === 'string').slice(0, 3) : [],
     showFavourites: e.showFavourites !== false,
     showFavouritesLabel: e.showFavouritesLabel !== false,

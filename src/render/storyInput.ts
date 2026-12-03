@@ -14,6 +14,7 @@ export type StoryState = Pick<
   | 'showFavourites'
   | 'showFavouritesLabel'
   | 'rating'
+  | 'showRating'
   | 'font'
   | 'textTone'
   | 'barMode'
@@ -40,6 +41,7 @@ export function buildStoryInput(s: StoryState, cover: HTMLImageElement | null, p
     cover,
     coverSize: cover ? { w: cover.naturalWidth, h: cover.naturalHeight } : null,
     rating: s.rating,
+    showRating: s.showRating,
     favourites,
     showLabel: s.showFavouritesLabel,
     font: s.font,

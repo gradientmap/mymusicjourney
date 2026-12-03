@@ -21,6 +21,7 @@ export default function StoryPreview() {
         showFavourites: s.showFavourites,
         showFavouritesLabel: s.showFavouritesLabel,
         rating: s.rating,
+        showRating: s.showRating,
         font: s.font,
         textTone: s.textTone,
         barMode: s.barMode,

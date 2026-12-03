@@ -19,13 +19,20 @@ export default function RatingPanel() {
   const barMode = useStore((s) => s.barMode)
   const barColour = useStore((s) => s.barColour)
   const palette = useStore((s) => s.palette)
-  const { setRating, setBarMode, setBarColour } = useStore.getState()
+  const showRating = useStore((s) => s.showRating)
+  const { setRating, setBarMode, setBarColour, setShowRating } = useStore.getState()
   // The number box keeps its own text while typing, so it can be briefly empty.
   const [text, setText] = useState(String(rating))
   useEffect(() => setText(String(rating)), [rating])
 
   return (
     <div className="stack">
+      <label className="toggle">
+        <input type="checkbox" checked={showRating} onChange={(e) => setShowRating(e.target.checked)} />
+        Show rating on the story
+      </label>
+      {!showRating && <p className="hint">The bar and score are hidden. Your rating is still saved in History.</p>}
+
       <div className="rating-row">
         <input
           type="range"
@@ -53,30 +60,34 @@ export default function RatingPanel() {
         />
       </div>
 
-      <div className="field-label">Bar colour</div>
-      <Segmented label="Bar colour" options={barModes} value={barMode} onChange={setBarMode} />
-      {barMode === 'custom' && (
-        <div className="bar-custom">
-          <label className="swatch" style={{ background: barColour }} title="Choose colour">
-            <input type="color" value={barColour} onChange={(e) => setBarColour(e.target.value)} aria-label="Custom bar colour" />
-          </label>
-          <span className="swatch-hex">{barColour.toUpperCase()}</span>
-          <div className="bar-quick" role="group" aria-label="Album colours">
-            {palette.map((s, i) => (
-              <button
-                key={s.id}
-                type="button"
-                className="bar-chip"
-                style={{ background: s.hex }}
-                aria-label={`Use album colour ${i + 1} (${s.hex})`}
-                title={s.hex.toUpperCase()}
-                onClick={() => setBarColour(s.hex)}
-              />
-            ))}
-          </div>
-        </div>
+      {showRating && (
+        <>
+          <div className="field-label">Bar colour</div>
+          <Segmented label="Bar colour" options={barModes} value={barMode} onChange={setBarMode} />
+          {barMode === 'custom' && (
+            <div className="bar-custom">
+              <label className="swatch" style={{ background: barColour }} title="Choose colour">
+                <input type="color" value={barColour} onChange={(e) => setBarColour(e.target.value)} aria-label="Custom bar colour" />
+              </label>
+              <span className="swatch-hex">{barColour.toUpperCase()}</span>
+              <div className="bar-quick" role="group" aria-label="Album colours">
+                {palette.map((s, i) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    className="bar-chip"
+                    style={{ background: s.hex }}
+                    aria-label={`Use album colour ${i + 1} (${s.hex})`}
+                    title={s.hex.toUpperCase()}
+                    onClick={() => setBarColour(s.hex)}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+          <p className="hint">{barHints[barMode]}</p>
+        </>
       )}
-      <p className="hint">{barHints[barMode]}</p>
     </div>
   )
 }

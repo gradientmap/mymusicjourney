@@ -26,6 +26,8 @@ export interface StoryInput {
   cover: CanvasImageSource | null
   coverSize: { w: number; h: number } | null
   rating: number
+  /** False hides the rating bar and score. */
+  showRating: boolean
   /** Favourites to draw, already in order. Empty hides the section. */
   favourites: { no: string; title: string }[]
   showLabel: boolean
@@ -101,8 +103,9 @@ interface Layout {
   cover: Rect
   title: { size: number; lines: string[]; top: number; lineH: number }
   meta: { size: number; text: string; top: number }
-  bar: Rect
-  score: { size: number; top: number; capH: number }
+  /** Null when the rating is hidden. */
+  bar: Rect | null
+  score: null | { size: number; top: number; capH: number }
   favs: null | {
     labelTop: number | null
     rowsTop: number
@@ -118,6 +121,7 @@ interface Layout {
 function computeLayout(input: StoryInput, spec: FontSpec): Layout {
   const ctx = m()
   const hasFavs = input.favourites.length > 0
+  const hasRating = input.showRating
 
   // Title: up to 2 lines, shrink to fit, then ellipsis.
   const titleMax = Math.round(64 * spec.titleScale)
@@ -160,7 +164,7 @@ function computeLayout(input: StoryInput, spec: FontSpec): Layout {
     }
   }
 
-  // Vertical stack: [cover, title, meta, bar, score, favs], centred in the safe area.
+  // Vertical stack: [cover, title, meta, (bar, score), favs], centred in the safe area.
   const available = STORY_H - SAFE_TOP - SAFE_BOTTOM
   const base = {
     coverTitle: 60,
@@ -173,10 +177,11 @@ function computeLayout(input: StoryInput, spec: FontSpec): Layout {
   const titleH = title.lines.length * titleLineH
   const metaH = meta.size * 1.25
   const favH = favs ? (favs.labelTop !== null ? LABEL_H + base.labelRows : 0) + favs.rows.length * favs.rowH : 0
-  const fixed = titleH + metaH + KNOB_D + capH + favH
-  const gapsBase = base.coverTitle + base.titleMeta + base.metaBar + base.barScore + (favs ? base.scoreFavs : 0)
+  const fixed = titleH + metaH + (hasRating ? KNOB_D + capH : 0) + favH
+  const gapsBase = base.coverTitle + base.titleMeta + (hasRating ? base.metaBar + base.barScore : 0) + (favs ? base.scoreFavs : 0)
 
-  let cover = hasFavs ? 720 : 800
+  // The cover gets bigger when there's less below it.
+  let cover = hasFavs && hasRating ? 720 : 800
   let gapScale = 1
   let total = cover + fixed + gapsBase
   if (total > available) {
@@ -197,11 +202,16 @@ function computeLayout(input: StoryInput, spec: FontSpec): Layout {
   const titleTop = y
   y += titleH + g(base.titleMeta)
   const metaTop = y
-  y += metaH + g(base.metaBar)
-  const bar = { x: (STORY_W - BAR_W) / 2, y: y + (KNOB_D - BAR_H) / 2, w: BAR_W, h: BAR_H }
-  y += KNOB_D + g(base.barScore)
-  const scoreTop = y
-  y += capH
+  y += metaH
+  let bar: Layout['bar'] = null
+  let score: Layout['score'] = null
+  if (hasRating) {
+    y += g(base.metaBar)
+    bar = { x: (STORY_W - BAR_W) / 2, y: y + (KNOB_D - BAR_H) / 2, w: BAR_W, h: BAR_H }
+    y += KNOB_D + g(base.barScore)
+    score = { size: scoreSize, top: y, capH }
+    y += capH
+  }
   if (favs) {
     y += g(base.scoreFavs)
     if (favs.labelTop !== null) {
@@ -216,7 +226,7 @@ function computeLayout(input: StoryInput, spec: FontSpec): Layout {
     title: { size: title.size, lines: title.lines, top: titleTop, lineH: titleLineH },
     meta: { size: meta.size, text: meta.lines[0] ?? '', top: metaTop },
     bar,
-    score: { size: scoreSize, top: scoreTop, capH },
+    score,
     favs,
   }
 }
@@ -393,44 +403,47 @@ export function renderStory(
   ctx.font = cssFont(spec.meta, L.meta.size)
   ctx.fillText(L.meta.text, STORY_W / 2, L.meta.top + L.meta.size * 0.95)
 
-  // Rating bar
-  const barArea = { x: L.bar.x, y: L.bar.y - KNOB_D / 2, w: L.bar.w, h: KNOB_D + L.bar.h }
-  const barTone = tone(barArea)
-  const toneColour = barTone === 'light' ? LIGHT : DARK
-  const barColour =
-    input.bar.mode === 'album'
-      ? pickBarColour(input.palette, sample, barArea, SAMPLE_FACTOR, toneColour)
-      : input.bar.mode === 'custom'
-        ? input.bar.custom
-        : toneColour
-  const fillW = (L.bar.w * input.rating) / 100
-  clearShadow(ctx)
-  ctx.fillStyle = colour(barTone, 0.28)
-  ctx.beginPath()
-  ctx.roundRect(L.bar.x, L.bar.y, L.bar.w, L.bar.h, L.bar.h / 2)
-  ctx.fill()
-  if (fillW > 0) {
+  // Rating bar and score (left out when the rating is hidden)
+  const bar = L.bar
+  const score = L.score
+  if (bar && score) {
+    const barArea = { x: bar.x, y: bar.y - KNOB_D / 2, w: bar.w, h: KNOB_D + bar.h }
+    const barTone = tone(barArea)
+    const toneColour = barTone === 'light' ? LIGHT : DARK
+    const barColour =
+      input.bar.mode === 'album'
+        ? pickBarColour(input.palette, sample, barArea, SAMPLE_FACTOR, toneColour)
+        : input.bar.mode === 'custom'
+          ? input.bar.custom
+          : toneColour
+    const fillW = (bar.w * input.rating) / 100
+    clearShadow(ctx)
+    ctx.fillStyle = colour(barTone, 0.28)
+    ctx.beginPath()
+    ctx.roundRect(bar.x, bar.y, bar.w, bar.h, bar.h / 2)
+    ctx.fill()
+    if (fillW > 0) {
+      ctx.fillStyle = rgbCss(barColour)
+      ctx.beginPath()
+      ctx.roundRect(bar.x, bar.y, Math.max(fillW, bar.h), bar.h, bar.h / 2)
+      ctx.fill()
+    }
+    ctx.save()
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.3)'
+    ctx.shadowBlur = 10 * scale
+    ctx.shadowOffsetY = 2 * scale
     ctx.fillStyle = rgbCss(barColour)
     ctx.beginPath()
-    ctx.roundRect(L.bar.x, L.bar.y, Math.max(fillW, L.bar.h), L.bar.h, L.bar.h / 2)
+    ctx.arc(bar.x + fillW, bar.y + bar.h / 2, KNOB_D / 2, 0, Math.PI * 2)
     ctx.fill()
-  }
-  ctx.save()
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.3)'
-  ctx.shadowBlur = 10 * scale
-  ctx.shadowOffsetY = 2 * scale
-  ctx.fillStyle = rgbCss(barColour)
-  ctx.beginPath()
-  ctx.arc(L.bar.x + fillW, L.bar.y + L.bar.h / 2, KNOB_D / 2, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.restore()
+    ctx.restore()
 
-  // Score
-  const scoreTone = tone(textRect(L.score.top, L.score.capH))
-  setShadow(ctx, scoreTone, scale)
-  ctx.fillStyle = colour(scoreTone)
-  ctx.font = cssFont(spec.score, L.score.size)
-  ctx.fillText(String(input.rating), STORY_W / 2, L.score.top + L.score.capH)
+    const scoreTone = tone(textRect(score.top, score.capH))
+    setShadow(ctx, scoreTone, scale)
+    ctx.fillStyle = colour(scoreTone)
+    ctx.font = cssFont(spec.score, score.size)
+    ctx.fillText(String(input.rating), STORY_W / 2, score.top + score.capH)
+  }
 
   // Favourites
   const F = L.favs

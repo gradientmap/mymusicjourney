@@ -18,6 +18,7 @@ const KEYS = [
   'glass',
   'glassStrength',
   'rating',
+  'showRating',
   'favourites',
   'showFavourites',
   'showFavouritesLabel',

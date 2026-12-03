@@ -85,6 +85,8 @@ interface State {
   favourites: string[]
   showFavourites: boolean
   showFavouritesLabel: boolean
+  /** Show the rating bar and score on the story. */
+  showRating: boolean
   rating: number
   font: FontId
   textTone: TextTone
@@ -122,6 +124,7 @@ interface State {
   setInteracting: (on: boolean) => void
 
   setRating: (rating: number) => void
+  setShowRating: (on: boolean) => void
   setFont: (font: FontId) => void
   setTextTone: (tone: TextTone) => void
   setBarMode: (mode: BarMode) => void
@@ -153,6 +156,7 @@ export const useStore = create<State>()((set, get) => ({
   favourites: [],
   showFavourites: true,
   showFavouritesLabel: true,
+  showRating: true,
   rating: 75,
   ...DEFAULT_LOOK,
   showSafeZone: false,
@@ -219,6 +223,7 @@ export const useStore = create<State>()((set, get) => ({
   newSeed: () => set({ background: { ...get().background, seed: randomSeed() } }),
 
   setRating: (rating) => set({ rating: Math.round(Math.min(100, Math.max(0, rating))) }),
+  setShowRating: (showRating) => set({ showRating }),
   setFont: (font) => set({ font }),
   setTextTone: (textTone) => set({ textTone }),
   setBarMode: (barMode) => set({ barMode }),
