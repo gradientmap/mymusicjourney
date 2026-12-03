@@ -22,7 +22,7 @@ export const DEFAULT_LOOK = {
   barMode: 'text' as BarMode,
   barColour: '#ffffff',
   /** Cover corner radius in story pixels at the standard 720 px cover; 360 makes a circle. */
-  coverRadius: 24,
+  coverRadius: 0,
   glass: 'off' as GlassStyle,
   glassStrength: 0.6,
 }

@@ -253,7 +253,8 @@ function clean(raw: unknown): RatingEntry | null {
       // Saves from before the bar colour setting had an album-coloured bar.
       barMode: d.barMode === 'text' || d.barMode === 'album' || d.barMode === 'custom' ? d.barMode : 'album',
       barColour: typeof d.barColour === 'string' && /^#[0-9a-f]{6}$/i.test(d.barColour) ? d.barColour : DEFAULT_LOOK.barColour,
-      coverRadius: num(d.coverRadius, DEFAULT_LOOK.coverRadius, 0, MAX_COVER_RADIUS),
+      // Saves from before the corner setting had 24 px corners.
+      coverRadius: num(d.coverRadius, 24, 0, MAX_COVER_RADIUS),
       glass: d.glass === 'sheen' || d.glass === 'frame' ? d.glass : 'off',
       glassStrength: num(d.glassStrength, DEFAULT_LOOK.glassStrength, 0, 1),
     },
