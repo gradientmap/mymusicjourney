@@ -1,13 +1,23 @@
 import AlbumPanel from './components/AlbumPanel'
-import DraftPreview from './components/DraftPreview'
+import StoryPreview from './components/StoryPreview'
 import Section from './components/Section'
 import TracksPanel from './components/TracksPanel'
+import RatingPanel from './components/RatingPanel'
+import TextPanel from './components/TextPanel'
+import { useStore } from './store'
 
 export default function App() {
+  const showSafeZone = useStore((s) => s.showSafeZone)
+  const setShowSafeZone = useStore((s) => s.setShowSafeZone)
+
   return (
     <div className="app">
       <div className="preview-pane">
-        <DraftPreview />
+        <StoryPreview />
+        <label className="toggle toggle-small">
+          <input type="checkbox" checked={showSafeZone} onChange={(e) => setShowSafeZone(e.target.checked)} />
+          Show safe zone
+        </label>
       </div>
       <div className="controls">
         <header className="app-header">
@@ -17,8 +27,14 @@ export default function App() {
         <Section title="Album">
           <AlbumPanel />
         </Section>
+        <Section title="Rating">
+          <RatingPanel />
+        </Section>
         <Section title="Tracks">
           <TracksPanel />
+        </Section>
+        <Section title="Text">
+          <TextPanel />
         </Section>
       </div>
     </div>

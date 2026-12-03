@@ -2,8 +2,11 @@
 // be saved to history as one JSON object.
 import { create } from 'zustand'
 import type { AlbumInfo, CoverState, LoadState } from './types'
+import type { FontId } from './render/fonts'
 
 export const MAX_FAVOURITES = 3
+
+export type TextTone = 'auto' | 'light' | 'dark'
 
 const noCover: CoverState = { status: 'none', src: null, origin: null }
 
@@ -15,7 +18,16 @@ interface State {
   favourites: string[]
   showFavourites: boolean
   showFavouritesLabel: boolean
+  rating: number
+  font: FontId
+  textTone: TextTone
+  /** Editor only, never exported. */
+  showSafeZone: boolean
 
+  setRating: (rating: number) => void
+  setFont: (font: FontId) => void
+  setTextTone: (tone: TextTone) => void
+  setShowSafeZone: (on: boolean) => void
   /** Replace the album with a different one. Clears favourites. */
   setAlbum: (album: AlbumInfo) => void
   /** Edit the current album's details. Keeps favourites that still exist. */
@@ -35,6 +47,15 @@ export const useStore = create<State>()((set, get) => ({
   favourites: [],
   showFavourites: true,
   showFavouritesLabel: true,
+  rating: 75,
+  font: 'rubik',
+  textTone: 'auto',
+  showSafeZone: false,
+
+  setRating: (rating) => set({ rating: Math.round(Math.min(100, Math.max(0, rating))) }),
+  setFont: (font) => set({ font }),
+  setTextTone: (textTone) => set({ textTone }),
+  setShowSafeZone: (showSafeZone) => set({ showSafeZone }),
 
   setAlbum: (album) => set({ album, favourites: [] }),
 
