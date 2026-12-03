@@ -14,8 +14,8 @@ Everything runs in your browser. There are no accounts and no server, and your r
 | --- | --- | --- |
 | 1 | Scaffold and deploy | ✅ Done |
 | 2 | Cover image test (Deezer / iTunes) | ✅ Done |
-| 3 | Search and album details | ⏳ Next |
-| 4 | Static story on canvas | |
+| 3 | Search and album details | ✅ Done |
+| 4 | Static story on canvas | ⏳ Next |
 | 5 | Palette extraction and Mesh blobs | |
 | 6 | Remaining styles, textures, controls | |
 | 7 | Export and sharing | |
