@@ -10,7 +10,12 @@ export function usePaletteFromCover() {
   const src = useStore((s) => s.cover.src)
 
   useEffect(() => {
-    const { setExtractedPalette } = useStore.getState()
+    const { setExtractedPalette, keepPaletteOnce } = useStore.getState()
+    // A reopened rating brings its own palette: keep it for this one cover.
+    if (keepPaletteOnce && (status === 'ready' || status === 'none')) {
+      useStore.setState({ keepPaletteOnce: false })
+      return
+    }
     // New cover colours aren't an edit the user made, so they skip undo.
     if (status === 'none') {
       withoutHistory(() => setExtractedPalette(DEFAULT_PALETTE))

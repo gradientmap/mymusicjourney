@@ -19,8 +19,8 @@ Everything runs in your browser. There are no accounts and no server, and your r
 | 5 | Palette extraction and Mesh blobs | ✅ Done |
 | 6 | Remaining styles, textures, controls | ✅ Done |
 | 7 | Export and sharing | ✅ Done |
-| 8 | History and backup | ⏳ Next |
-| 9 | PWA, mobile polish, performance | |
+| 8 | History and backup | ✅ Done |
+| 9 | PWA, mobile polish, performance | ⏳ Next |
 
 ---
 
@@ -37,6 +37,30 @@ Open the **Export** section at the bottom of the controls.
 The picture is always exactly 1080 × 1920 pixels and looks the same as the preview. The safe-zone
 guide is never part of it. The file is named after the artist, album and score, for example
 `beyonce-renaissance-88.png`.
+
+## Your rating history
+
+Every story you export is saved in the **History** section, and **Save to history** saves without
+exporting. There is one entry per album: saving the same album again updates it. Tap an entry to
+reopen it exactly as you left it (rating, favourites, colours, background and font).
+
+- History is kept **only in the browser on that device**. Your PC and your phone each have their own.
+- Cover pictures aren't stored, only their web address, so reopening needs an internet connection to
+  show the cover. If you used an image file from your device as the cover, you'll be asked to pick it
+  again.
+
+### Moving ratings between your PC and phone (backup)
+
+1. On the first device, open **History** and tap **Export backup**. A file like
+   `album-story-backup-2026-12-03.json` is saved to your Downloads folder.
+2. Get the file to the other device, for example by emailing it to yourself or putting it in Google Drive.
+3. On the other device, open **History**, tap **Import backup** and pick the file.
+
+Importing only adds and updates; it never deletes anything. When both devices have the same album,
+the most recently saved version wins. Saved looks (background presets) are included too.
+
+It's a good idea to export a backup now and then, because clearing your browser's data also clears
+your history.
 
 ---
 

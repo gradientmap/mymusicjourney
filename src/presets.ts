@@ -60,6 +60,16 @@ export function addPreset(name: string, background: BackgroundSettings) {
   return save([p, ...usePresets.getState().presets])
 }
 
+/** Adds presets from a backup that this device doesn't have yet. Returns how many were added. */
+export async function mergePresets(incoming: Preset[]): Promise<number> {
+  const have = new Set(usePresets.getState().presets.map((p) => p.id))
+  const fresh = incoming
+    .filter((p) => p && typeof p.id === 'string' && typeof p.name === 'string' && p.background && !have.has(p.id))
+    .map((p) => ({ id: p.id, name: p.name, createdAt: p.createdAt ?? new Date().toISOString(), background: upgradeBackground(p.background) }))
+  if (fresh.length) await save([...usePresets.getState().presets, ...fresh])
+  return fresh.length
+}
+
 export function deletePreset(id: string) {
   return save(usePresets.getState().presets.filter((p) => p.id !== id))
 }

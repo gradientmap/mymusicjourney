@@ -76,6 +76,11 @@ interface State {
   showSafeZone: boolean
   palette: Swatch[]
   background: BackgroundSettings
+  /**
+   * Set when a saved rating is reopened: the next cover that loads keeps the
+   * saved palette instead of extracting new colours.
+   */
+  keepPaletteOnce: boolean
 
   /** New colours from a cover. Locked swatches keep their place. */
   setExtractedPalette: (colours: ExtractedColour[]) => void
@@ -124,6 +129,7 @@ export const useStore = create<State>()((set, get) => ({
   showSafeZone: false,
   palette: toSwatches(DEFAULT_PALETTE),
   background: { ...DEFAULT_BACKGROUND, seed: randomSeed() },
+  keepPaletteOnce: false,
   locks: {},
   interacting: false,
 
@@ -188,7 +194,7 @@ export const useStore = create<State>()((set, get) => ({
   setTextTone: (textTone) => set({ textTone }),
   setShowSafeZone: (showSafeZone) => set({ showSafeZone }),
 
-  setAlbum: (album) => set({ album, favourites: [] }),
+  setAlbum: (album) => set({ album, favourites: [], keepPaletteOnce: false }),
 
   editAlbum: (album) => {
     const keys = new Set(album.tracks.map((t) => t.key))

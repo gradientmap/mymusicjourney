@@ -11,6 +11,7 @@ import {
   shareFile,
   type ExportResult,
 } from '../exporter'
+import { saveCurrent } from '../ratings'
 
 type Status = { kind: 'ok' | 'error' | 'info'; text: string } | null
 
@@ -26,6 +27,16 @@ export default function ExportPanel() {
 
   const useShare = isTouchDevice && canShareFiles()
   const disabled = !album || coverLoading || busy
+
+  // Every export is also saved to history. A failed history save doesn't spoil the export.
+  const remember = async () => {
+    try {
+      await saveCurrent()
+      return ' Saved to your history.'
+    } catch {
+      return ' (It couldn’t be saved to your history on this device.)'
+    }
+  }
 
   const run = async (job: () => Promise<void>) => {
     setBusy(true)
@@ -44,7 +55,7 @@ export default function ExportPanel() {
     run(async () => {
       const r = ready ?? (await renderExport())
       const outcome = await shareFile(r)
-      if (outcome === 'shared') setStatus({ kind: 'ok', text: 'Shared.' })
+      if (outcome === 'shared') setStatus({ kind: 'ok', text: 'Shared.' + (await remember()) })
       else if (outcome === 'cancelled') setStatus({ kind: 'info', text: 'Sharing cancelled.' })
       else {
         setPending(r)
@@ -56,14 +67,23 @@ export default function ExportPanel() {
     run(async () => {
       const r = await renderExport()
       downloadFile(r)
-      setStatus({ kind: 'ok', text: `Saved ${r.name} to your downloads.` })
+      setStatus({ kind: 'ok', text: `Saved ${r.name} to your downloads.` + (await remember()) })
     })
 
   const copy = () =>
     run(async () => {
       await copyImage(renderExport())
-      setStatus({ kind: 'ok', text: 'Copied. Paste it wherever you like.' })
+      setStatus({ kind: 'ok', text: 'Copied. Paste it wherever you like.' + (await remember()) })
     })
+
+  const saveOnly = async () => {
+    try {
+      await saveCurrent()
+      setStatus({ kind: 'ok', text: 'Saved to your history.' })
+    } catch (e) {
+      setStatus({ kind: 'error', text: message(e) })
+    }
+  }
 
   return (
     <div className="stack">
@@ -92,6 +112,9 @@ export default function ExportPanel() {
             Copy image
           </button>
         )}
+        <button className="small-btn" onClick={saveOnly} disabled={!album || busy}>
+          Save to history
+        </button>
       </div>
 
       {status && (

@@ -9,6 +9,8 @@ import BackgroundPanel from './components/BackgroundPanel'
 import TexturesPanel from './components/TexturesPanel'
 import Toolbar from './components/Toolbar'
 import ExportPanel from './components/ExportPanel'
+import HistoryPanel from './components/HistoryPanel'
+import { loadRatings } from './ratings'
 import { useStore } from './store'
 import { usePaletteFromCover } from './usePaletteFromCover'
 import { redo, undo } from './history'
@@ -51,7 +53,10 @@ function useGlobalInput() {
 export default function App() {
   usePaletteFromCover()
   useGlobalInput()
-  useEffect(() => void loadPresets(), [])
+  useEffect(() => {
+    void loadPresets()
+    void loadRatings()
+  }, [])
 
   return (
     <div className="app">
@@ -84,6 +89,9 @@ export default function App() {
         </Section>
         <Section title="Export">
           <ExportPanel />
+        </Section>
+        <Section title="History">
+          <HistoryPanel />
         </Section>
       </div>
     </div>

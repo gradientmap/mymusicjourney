@@ -79,6 +79,26 @@ export async function loadRemoteCover(deezerUrl: string | null, artist: string, 
   })
 }
 
+/** A reopened rating: try the saved cover address, then the usual chain. */
+export async function loadSavedCover(url: string, origin: 'deezer' | 'itunes', album: { deezerId: number | null; artist: string; title: string }) {
+  const token = ++coverToken
+  const { setCover } = useStore.getState()
+  setCover({ status: 'loading', src: null, origin: null })
+  const res = await loadExportSafeImage(url)
+  if (token !== coverToken) return
+  if (res.ok) return setCover({ status: 'ready', src: url, origin })
+  let deezerUrl: string | null = null
+  if (album.deezerId) {
+    try {
+      deezerUrl = (await getAlbum(album.deezerId)).cover_xl
+    } catch {
+      // iTunes is still tried
+    }
+    if (token !== coverToken) return
+  }
+  await loadRemoteCover(deezerUrl, album.artist, album.title)
+}
+
 /** Go back from a picked file to the online cover (Deezer, then iTunes). */
 export async function retryOnlineCover() {
   const { album } = useStore.getState()
