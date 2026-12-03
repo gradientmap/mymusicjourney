@@ -81,6 +81,8 @@ interface State {
   setExtractedPalette: (colours: ExtractedColour[]) => void
   updateSwatch: (id: string, patch: Partial<Pick<Swatch, 'hex' | 'enabled' | 'locked'>>) => void
   moveSwatch: (id: string, by: -1 | 1) => void
+  /** Move a colour to a new place in the list (drag and drop). */
+  moveSwatchTo: (id: string, index: number) => void
   /** Back to the cover's colours in coverage order. */
   resetPalette: () => void
   setBackground: (patch: Partial<BackgroundSettings>) => void
@@ -151,6 +153,16 @@ export const useStore = create<State>()((set, get) => ({
     const j = i + by
     if (i < 0 || j < 0 || j >= p.length) return
     ;[p[i], p[j]] = [p[j], p[i]]
+    set({ palette: p })
+  },
+
+  moveSwatchTo: (id, index) => {
+    const p = [...get().palette]
+    const i = p.findIndex((s) => s.id === id)
+    const j = Math.max(0, Math.min(p.length - 1, index))
+    if (i < 0 || i === j) return
+    const [s] = p.splice(i, 1)
+    p.splice(j, 0, s)
     set({ palette: p })
   },
 

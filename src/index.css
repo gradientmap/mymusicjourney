@@ -754,3 +754,74 @@ input.seed-input {
   gap: 8px;
   flex: none;
 }
+
+/* ---------- Fold-away groups inside a section (Adjust) ---------- */
+.fold > summary.fold-head {
+  min-height: 48px;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.fold[open] > summary::after {
+  transform: none;
+}
+
+.fold:not([open]) > summary::after {
+  transform: rotate(-90deg);
+}
+
+.fold-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(181, 123, 255, 0.16);
+  color: var(--accent);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  font-size: 0.75rem;
+}
+
+.fold-body {
+  padding-top: 4px;
+}
+
+.fold-reset {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+/* Reset buttons on sliders: quiet until there is something to reset. */
+.reset-btn:disabled {
+  opacity: 0.25;
+}
+
+/* ---------- Drag to reorder (palette) ---------- */
+.swatches li {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 0.15s ease;
+  position: relative;
+}
+
+.swatch-grip {
+  width: 18px;
+  flex: none;
+  display: inline-flex;
+  justify-content: center;
+  color: var(--muted);
+  cursor: grab;
+  opacity: 0.7;
+}
+
+.swatches-dragging,
+.swatches-dragging * {
+  cursor: grabbing !important;
+}
+
+.swatches li.dragging {
+  transition: none;
+  z-index: 2;
+  background: var(--panel-2, #26262c);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 2px var(--accent);
+}

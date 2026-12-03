@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react'
 import { useStore } from '../store'
 import type { LockKey } from '../render/settings'
-import { LockIcon } from './Icons'
+import { LockIcon, ResetIcon } from './Icons'
 
 export function LockButton({ lock, label }: { lock: LockKey; label: string }) {
   const on = useStore((s) => !!s.locks[lock])
@@ -31,14 +31,30 @@ interface SliderProps {
   lock?: LockKey
   format?: (v: number) => string
   hint?: string
+  /** The default value (in slider units). Adds a reset button. */
+  reset?: number
 }
 
-export function Slider({ label, value, min, max, step = 1, onChange, lock, format, hint }: SliderProps) {
+export function Slider({ label, value, min, max, step = 1, onChange, lock, format, hint, reset }: SliderProps) {
+  const show = (v: number) => (format ? format(v) : String(v))
+  const atDefault = reset === undefined || Math.abs(value - reset) < step / 2
   return (
     <div className="slider-row">
       <div className="slider-head">
         <span>{label}</span>
-        <span className="slider-value">{format ? format(value) : value}</span>
+        <span className="slider-value">{show(value)}</span>
+        {reset !== undefined && (
+          <button
+            type="button"
+            className="lock-btn reset-btn"
+            disabled={atDefault}
+            aria-label={`Reset ${label} to ${show(reset)}`}
+            title={atDefault ? 'At default' : `Reset to default (${show(reset)})`}
+            onClick={() => onChange(reset)}
+          >
+            <ResetIcon />
+          </button>
+        )}
         {lock && <LockButton lock={lock} label={label} />}
       </div>
       <input

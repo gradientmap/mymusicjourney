@@ -2,16 +2,18 @@ import { useEffect, useState } from 'react'
 import { MAX_SWATCHES, useStore } from '../store'
 import { MAX_SEED } from '../lib/random'
 import { backgroundMode } from '../render/background'
-import { usesAngle, usesCentre } from '../render/settings'
+import { DEFAULT_BACKGROUND, usesAngle, usesCentre } from '../render/settings'
 import { addPreset, deletePreset, usePresets } from '../presets'
-import { DiceIcon, EyeIcon, LockIcon } from './Icons'
+import { DiceIcon, EyeIcon, GripIcon, LockIcon } from './Icons'
+import { useDragReorder } from './useDragReorder'
 import { LockButton, Slider, SubHead, pct, signedPct } from './Controls'
 import StylePicker from './StylePicker'
 
 function PaletteEditor() {
   const palette = useStore((s) => s.palette)
   const bg = useStore((s) => s.background)
-  const { updateSwatch, moveSwatch, resetPalette, setBackground } = useStore.getState()
+  const { updateSwatch, moveSwatch, moveSwatchTo, resetPalette, setBackground } = useStore.getState()
+  const { listRef, rowProps, dragging } = useDragReorder<HTMLUListElement>(moveSwatchTo)
   const changed = palette.some((s, i) => s.hex !== s.extracted || !s.enabled || (i > 0 && palette[i - 1].coverage < s.coverage))
   const enabledCount = palette.filter((s) => s.enabled).length
 
@@ -23,11 +25,15 @@ function PaletteEditor() {
           Reset to cover
         </button>
       </div>
-      <ul className="swatches">
+      <ul className={`swatches${dragging ? ' swatches-dragging' : ''}`} ref={listRef}>
         {palette.map((s, i) => {
           const used = s.enabled && palette.slice(0, i + 1).filter((x) => x.enabled).length <= bg.colourCount
+          const row = rowProps(s.id, i)
           return (
-            <li key={s.id} className={used ? '' : 'swatch-off'}>
+            <li key={s.id} {...row} className={[used ? '' : 'swatch-off', row.className].join(' ').trim()}>
+              <span className="swatch-grip" aria-hidden="true">
+                <GripIcon />
+              </span>
               <label className="swatch" style={{ background: s.hex }} title="Change colour">
                 <input type="color" value={s.hex} onChange={(e) => updateSwatch(s.id, { hex: e.target.value })} aria-label={`Colour ${i + 1}`} />
               </label>
@@ -60,7 +66,10 @@ function PaletteEditor() {
           )
         })}
       </ul>
-      <p className="hint">The first colour is the base. Locked colours stay when you change album.</p>
+      <p className="hint">
+        Drag a colour to reorder it (on a phone, hold it first), or use the arrows. The first colour is the base. Locked colours
+        stay when you change album.
+      </p>
       <Slider
         label="Colours used"
         value={Math.min(bg.colourCount, Math.max(1, enabledCount))}
@@ -68,6 +77,7 @@ function PaletteEditor() {
         max={Math.max(1, Math.min(MAX_SWATCHES, enabledCount))}
         onChange={(v) => setBackground({ colourCount: v === enabledCount ? MAX_SWATCHES : v })}
         lock="colourCount"
+        reset={Math.max(1, Math.min(MAX_SWATCHES, enabledCount))}
         hint="Uses only the first colours in the list."
       />
       <Slider
@@ -77,34 +87,53 @@ function PaletteEditor() {
         max={100}
         onChange={(v) => setBackground({ lift: v / 100 })}
         lock="lift"
+        reset={D.lift * 100}
         hint="Lightens the colours toward pastel."
       />
     </div>
   )
 }
 
+const D = DEFAULT_BACKGROUND
+const ADJUST_KEYS = ['scale', 'rotation', 'warp', 'softness', 'contrast', 'saturation', 'brightness', 'angle', 'centreX', 'centreY'] as const
+
 function Adjustments() {
   const bg = useStore((s) => s.background)
   const setBackground = useStore((s) => s.setBackground)
+  // Count only the sliders this style shows.
+  const shown = ADJUST_KEYS.filter((k) => (k === 'angle' ? usesAngle(bg.style) : k.startsWith('centre') ? usesCentre(bg.style) : true))
+  const edited = shown.filter((k) => bg[k] !== D[k]).length
+  const resetAll = () => setBackground(Object.fromEntries(ADJUST_KEYS.map((k) => [k, D[k]])))
+
+  // Folded away by default: it's a long list.
   return (
-    <div className="stack">
-      <Slider label="Zoom" value={bg.scale} min={0.5} max={2} step={0.01} format={(v) => `${v.toFixed(2)}×`} onChange={(v) => setBackground({ scale: v })} lock="scale" />
-      <Slider label="Rotation" value={bg.rotation} min={-180} max={180} format={(v) => `${v}°`} onChange={(v) => setBackground({ rotation: v })} lock="rotation" />
-      <Slider label="Warp" value={Math.round(bg.warp * 100)} min={0} max={100} onChange={(v) => setBackground({ warp: v / 100 })} lock="warp" />
-      <Slider label="Softness" value={Math.round(bg.softness * 100)} min={0} max={100} onChange={(v) => setBackground({ softness: v / 100 })} lock="softness" />
-      <Slider label="Contrast" value={Math.round(bg.contrast * 100)} min={-100} max={100} format={(v) => signedPct(v / 100)} onChange={(v) => setBackground({ contrast: v / 100 })} lock="contrast" />
-      <Slider label="Saturation" value={Math.round(bg.saturation * 100)} min={-100} max={100} format={(v) => signedPct(v / 100)} onChange={(v) => setBackground({ saturation: v / 100 })} lock="saturation" />
-      <Slider label="Brightness" value={Math.round(bg.brightness * 100)} min={-100} max={100} format={(v) => signedPct(v / 100)} onChange={(v) => setBackground({ brightness: v / 100 })} lock="brightness" />
-      {usesAngle(bg.style) && (
-        <Slider label="Angle" value={bg.angle} min={0} max={360} format={(v) => `${v}°`} onChange={(v) => setBackground({ angle: v })} lock="angle" />
-      )}
-      {usesCentre(bg.style) && (
-        <>
-          <Slider label="Centre across" value={Math.round(bg.centreX * 100)} min={0} max={100} format={(v) => pct(v / 100)} onChange={(v) => setBackground({ centreX: v / 100 })} lock="centre" />
-          <Slider label="Centre down" value={Math.round(bg.centreY * 100)} min={0} max={100} format={(v) => pct(v / 100)} onChange={(v) => setBackground({ centreY: v / 100 })} />
-        </>
-      )}
-    </div>
+    <details className="fold">
+      <summary className="sub-head fold-head">
+        <span>Adjust</span>
+        {edited > 0 && <span className="fold-badge">{edited} changed</span>}
+      </summary>
+      <div className="stack fold-body">
+        <Slider label="Zoom" value={bg.scale} min={0.5} max={2} step={0.01} format={(v) => `${v.toFixed(2)}×`} onChange={(v) => setBackground({ scale: v })} lock="scale" reset={D.scale} />
+        <Slider label="Rotation" value={bg.rotation} min={-180} max={180} format={(v) => `${v}°`} onChange={(v) => setBackground({ rotation: v })} lock="rotation" reset={D.rotation} />
+        <Slider label="Warp" value={Math.round(bg.warp * 100)} min={0} max={100} onChange={(v) => setBackground({ warp: v / 100 })} lock="warp" reset={D.warp * 100} />
+        <Slider label="Softness" value={Math.round(bg.softness * 100)} min={0} max={100} onChange={(v) => setBackground({ softness: v / 100 })} lock="softness" reset={D.softness * 100} />
+        <Slider label="Contrast" value={Math.round(bg.contrast * 100)} min={-100} max={100} format={(v) => signedPct(v / 100)} onChange={(v) => setBackground({ contrast: v / 100 })} lock="contrast" reset={D.contrast * 100} />
+        <Slider label="Saturation" value={Math.round(bg.saturation * 100)} min={-100} max={100} format={(v) => signedPct(v / 100)} onChange={(v) => setBackground({ saturation: v / 100 })} lock="saturation" reset={D.saturation * 100} />
+        <Slider label="Brightness" value={Math.round(bg.brightness * 100)} min={-100} max={100} format={(v) => signedPct(v / 100)} onChange={(v) => setBackground({ brightness: v / 100 })} lock="brightness" reset={D.brightness * 100} />
+        {usesAngle(bg.style) && (
+          <Slider label="Angle" value={bg.angle} min={0} max={360} format={(v) => `${v}°`} onChange={(v) => setBackground({ angle: v })} lock="angle" reset={D.angle} />
+        )}
+        {usesCentre(bg.style) && (
+          <>
+            <Slider label="Centre across" value={Math.round(bg.centreX * 100)} min={0} max={100} format={(v) => pct(v / 100)} onChange={(v) => setBackground({ centreX: v / 100 })} lock="centre" reset={D.centreX * 100} />
+            <Slider label="Centre down" value={Math.round(bg.centreY * 100)} min={0} max={100} format={(v) => pct(v / 100)} onChange={(v) => setBackground({ centreY: v / 100 })} reset={D.centreY * 100} />
+          </>
+        )}
+        <button className="small-btn fold-reset" onClick={resetAll} disabled={ADJUST_KEYS.every((k) => bg[k] === D[k])}>
+          Reset all adjustments
+        </button>
+      </div>
+    </details>
   )
 }
 
@@ -198,7 +227,6 @@ export default function BackgroundPanel() {
       <StylePicker />
       <SubHead>Colours</SubHead>
       <PaletteEditor />
-      <SubHead>Adjust</SubHead>
       <Adjustments />
       <SubHead>Seed</SubHead>
       <SeedRow />
