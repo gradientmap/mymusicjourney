@@ -2,7 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
-// The site is served from https://thatsnowymusic.github.io/mymusicjourney/
+// The site is served from https://gradientmap.github.io/mymusicjourney/
 // so every file path must start with /mymusicjourney/. If the repo is ever
 // renamed, change this to match or the live site will show a blank page.
 export default defineConfig({

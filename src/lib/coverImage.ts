@@ -9,15 +9,14 @@ export type SafeImageResult =
   | {
       ok: false
       /**
-       * cors-blocked: the image exists but the server doesn't allow export.
        * load-failed: the image couldn't be loaded at all.
        * tainted: it loaded, but the canvas still refused to read it.
        * timeout: it took too long.
        */
-      reason: 'cors-blocked' | 'load-failed' | 'tainted' | 'timeout'
+      reason: 'load-failed' | 'tainted' | 'timeout'
     }
 
-function loadImage(url: string, cors: boolean, timeoutMs: number): Promise<HTMLImageElement | 'error' | 'timeout'> {
+function loadImage(url: string, timeoutMs: number): Promise<HTMLImageElement | 'error' | 'timeout'> {
   return new Promise((resolve) => {
     const img = new Image()
     const timer = window.setTimeout(() => {
@@ -34,7 +33,7 @@ function loadImage(url: string, cors: boolean, timeoutMs: number): Promise<HTMLI
       resolve('error')
     }
     // crossOrigin must be set before src, or the browser fetches without CORS.
-    if (cors) img.crossOrigin = 'anonymous'
+    img.crossOrigin = 'anonymous'
     img.decoding = 'async'
     img.src = url
   })
@@ -62,23 +61,11 @@ export function isCanvasSafe(img: CanvasImageSource): boolean {
 
 export async function loadExportSafeImage(
   url: string,
-  { timeoutMs = 15000, diagnose = false }: { timeoutMs?: number; diagnose?: boolean } = {},
+  { timeoutMs = 15000 }: { timeoutMs?: number } = {},
 ): Promise<SafeImageResult> {
-  const res = await loadImage(url, true, timeoutMs)
+  const res = await loadImage(url, timeoutMs)
   if (res === 'timeout') return { ok: false, reason: 'timeout' }
-  if (res === 'error') {
-    if (!diagnose) return { ok: false, reason: 'load-failed' }
-    // Try again without CORS to tell "blocked by CORS" apart from "doesn't exist".
-    const plain = await loadImage(url, false, timeoutMs)
-    return { ok: false, reason: plain instanceof HTMLImageElement ? 'cors-blocked' : 'load-failed' }
-  }
+  if (res === 'error') return { ok: false, reason: 'load-failed' }
   if (!isCanvasSafe(res)) return { ok: false, reason: 'tainted' }
   return { ok: true, img: res }
-}
-
-export const failureText: Record<Exclude<SafeImageResult, { ok: true }>['reason'], string> = {
-  'cors-blocked': 'Blocked: the image loads, but the server does not allow exporting it',
-  'load-failed': 'The image could not be loaded',
-  tainted: 'The image loaded, but the browser blocked exporting it',
-  timeout: 'The image took too long to load',
 }

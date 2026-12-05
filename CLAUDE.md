@@ -2,6 +2,20 @@
 
 This file is the project plan. Follow the build order below, one step at a time, and check in with the user after each step. Ask before deviating from the decisions listed here.
 
+## Status (December 2026)
+
+All nine build steps are done and live at https://gradientmap.github.io/mymusicjourney/ (repo `gradientmap/mymusicjourney`; the GitHub account was renamed from thatsnowymusic, and Vite's `base` is unchanged). Work now comes as individual requests from the user. Keep the decisions below unless the user changes them.
+
+The user asked for these additions after the plan. They are intended, not deviations:
+
+- **Fonts:** six, not three. Inter (clean), Grenze Gotisch with Grenze for small text (blackletter niche) and Pixelify Sans (pixel style) were added.
+- **Rating:** a "Show rating on the story" toggle hides the bar and score (the file name then drops the score). The bar colour has three modes: Text colour (default, white/black like the text), Album (best-contrast palette colour, the original behaviour) and Custom.
+- **Cover:** a Cover group with corner rounding (0–360 at 720 px, 360 = circle, default 0 = square) and a glass effect (Off, Sheen, Frosted frame) with strength.
+- **Resets:** every slider has its own reset. The Adjust group has a header reset. "Reset all" under the preview restores the default look (background, textures, colours, font, text and bar colour, cover look) but keeps the album, rating, favourites, seed, saved looks and history, and is undoable.
+- **Palette:** colours can be dragged to reorder (hold on touch), alongside the up/down buttons. The Adjust group is folded by default.
+- **Toolbar:** Undo, Redo, Reset all and Shuffle are icon-only buttons.
+- **Old saves:** ratings saved before these settings existed reopen as they were made (album-coloured bar, 24 px corners, rating shown).
+
 ## Overview
 
 Build a personal web app that turns an album rating into a 1080×1920 PNG ready for an Instagram story. The user searches an album, sets a 0–100 rating, picks up to three favourite tracks, styles a background generated from the cover's colours, and exports.

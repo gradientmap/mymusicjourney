@@ -2,31 +2,36 @@
 
 A personal web app that turns an album rating into a 1080×1920 picture for an Instagram story.
 
-**Live site:** https://thatsnowymusic.github.io/mymusicjourney/
+**Live site:** https://gradientmap.github.io/mymusicjourney/
 
 Everything runs in your browser. There are no accounts and no server, and your ratings are stored only on the device you use.
 
 ---
 
-## Build progress
+## What it can do
 
-| Step | What | Status |
-| --- | --- | --- |
-| 1 | Scaffold and deploy | ✅ Done |
-| 2 | Cover image test (Deezer / iTunes) | ✅ Done |
-| 3 | Search and album details | ✅ Done |
-| 4 | Static story on canvas | ✅ Done |
-| 5 | Palette extraction and Mesh blobs | ✅ Done |
-| 6 | Remaining styles, textures, controls | ✅ Done |
-| 7 | Export and sharing | ✅ Done |
-| 8 | History and backup | ✅ Done |
-| 9 | PWA, mobile polish, performance | ✅ Done |
+- **Album:** search Deezer (with Apple's iTunes as a cover backup), replace the cover with your own
+  image, or type an album in by hand.
+- **Rating:** 0–100 slider shown as a bar and a big score. The bar can follow the text colour, use an
+  album colour or a colour you pick. The rating can also be hidden from the story.
+- **Tracks:** up to three favourite tracks as a numbered list, with or without the "Favourites" label.
+- **Cover:** corner rounding from square to circle, and an optional glass effect (Sheen or Frosted).
+- **Background:** colours taken from the cover (reorder, recolour, lock or turn off each one), seven
+  styles, adjustments, a seed for repeatable results, Shuffle look, and saved looks.
+- **Textures:** grain, halftone, iridescence, blur and vignette, in any combination.
+- **Text:** six fonts (Rubik, Space Grotesk, Instrument Serif, Inter, Grenze Gotisch, Pixelify), with
+  white or black text picked automatically for readability, or set by hand.
+- **Tools:** Undo/Redo, Reset all (back to the default look), safe-zone guide for Instagram's overlays.
+- **Saving:** share sheet on Android, download or copy on PC, on-device history and backup files.
+
+All nine build steps from the original plan are done; everything above that isn't in the plan was
+added afterwards.
 
 ---
 
 ## Install it on your Android phone
 
-1. Open https://thatsnowymusic.github.io/mymusicjourney/ in Chrome.
+1. Open https://gradientmap.github.io/mymusicjourney/ in Chrome.
 2. Tap the **⋮** menu, then **Add to Home screen** (or **Install app**), then **Install**.
 3. The app gets its own icon and opens full screen, like a normal app.
 
@@ -34,7 +39,7 @@ Once it has been opened once, it also opens without internet. Search and covers 
 connection; the History, saved looks and everything else work offline. (On the PC, Chrome shows a
 small install icon at the right of the address bar, if you want it there too.)
 
-On the phone, the controls sit in tabs under the preview: Album, Rating, Tracks, Background,
+On the phone, the controls sit in tabs under the preview: Album, Rating, Tracks, Cover, Background,
 Textures, Text, Export and History. Swipe the row of tabs sideways to see them all.
 
 ---
@@ -51,7 +56,7 @@ Open the **Export** section at the bottom of the controls.
 
 The picture is always exactly 1080 × 1920 pixels and looks the same as the preview. The safe-zone
 guide is never part of it. The file is named after the artist, album and score, for example
-`beyonce-renaissance-88.png`.
+`beyonce-renaissance-88.png` (without the score if the rating is hidden).
 
 ## Your rating history
 
@@ -82,7 +87,7 @@ your history.
 ## How it's put together (in plain words)
 
 - **The code** lives in this folder on your PC and in the GitHub repo
-  [thatsnowymusic/mymusicjourney](https://github.com/thatsnowymusic/mymusicjourney).
+  [gradientmap/mymusicjourney](https://github.com/gradientmap/mymusicjourney).
 - **GitHub Pages** hosts the live website for free.
 - **GitHub Actions** is a robot that GitHub runs for you. Each time new code is pushed to GitHub,
   it builds the site and publishes it. The instructions it follows are in
@@ -110,7 +115,7 @@ You only need these steps again if you set the project up on a new computer.
    ```
 
    ```powershell
-   git remote add origin https://github.com/thatsnowymusic/mymusicjourney.git
+   git remote add origin https://github.com/gradientmap/mymusicjourney.git
    ```
 
 4. **Turn on GitHub Pages.** On the repo page go to **Settings** → **Pages** (left sidebar).
@@ -127,7 +132,7 @@ You only need these steps again if you set the project up on a new computer.
 ### Setting up on a new computer
 
 ```powershell
-git clone https://github.com/thatsnowymusic/mymusicjourney.git
+git clone https://github.com/gradientmap/mymusicjourney.git
 ```
 
 Then open the new `mymusicjourney` folder and run:
@@ -201,6 +206,10 @@ npm run build
   You can ask Claude to look at it.
 - **"404 There isn't a GitHub Pages site here".** Pages isn't switched on yet. Do setup step 4, then re-run
   the workflow from the **Actions** tab (**Deploy to GitHub Pages** → **Run workflow**).
+- **History is empty after a change of web address** (for example when the GitHub account was renamed
+  from thatsnowymusic to gradientmap). Browsers keep saved data per address, so the old history stays
+  with the old one. If the app installed from the old address still opens, use **Export backup** there,
+  then **Import backup** on the new site.
 - **`git push` is rejected.** Someone (or GitHub's website) changed the repo. Run `git pull` first, then push again.
 
 ---
@@ -212,7 +221,7 @@ npm run build
 Question: can album covers from Deezer and iTunes be drawn into the story and saved as a PNG?
 (If a website's images don't give permission, the browser blocks saving the picture. This is called a "tainted canvas".)
 
-Tested from the live site (`https://thatsnowymusic.github.io/mymusicjourney/`) with three albums:
+Tested from the live site (then at `https://thatsnowymusic.github.io/mymusicjourney/`, before the GitHub account was renamed to gradientmap) with three albums:
 Daft Punk – Discovery, Frank Ocean – Blonde, Charli xcx – BRAT.
 
 | Device | Deezer cover (`cover_xl`, 1000×1000) | iTunes cover (1200×1200) |
